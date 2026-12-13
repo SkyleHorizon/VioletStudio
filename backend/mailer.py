@@ -1,4 +1,4 @@
-"""Уведомление студии о новой заявке по SMTP."""
+"""Уведомление студии о новой заявке или вопросе по SMTP."""
 import os
 import smtplib
 from dataclasses import dataclass
@@ -35,13 +35,19 @@ class SmtpSettings:
 
 
 def build_message(settings, request_id, data):
+    question = data.get("topic") == "question"
     message = EmailMessage()
-    message["Subject"] = f"Заявка №{request_id} — {data['service']}"
+    if question:
+        message["Subject"] = f"Вопрос №{request_id}"
+        kind = "Тема: общий вопрос"
+    else:
+        message["Subject"] = f"Заявка №{request_id} — {data['service']}"
+        kind = f"Направление: {data['service']}"
     message["From"] = settings.sender
     message["To"] = settings.recipient
     message["Reply-To"] = formataddr((data["person"], data["email"]))
     message.set_content(
-        f"Направление: {data['service']}\n"
+        f"{kind}\n"
         f"Имя: {data['person']}\n"
         f"Почта: {data['email']}\n\n"
         f"{data['project']}\n"

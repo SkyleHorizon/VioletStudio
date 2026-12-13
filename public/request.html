@@ -10,27 +10,35 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/request.css">
+  <link rel="stylesheet" href="css/motion.css">
+  <!-- Движок анимации — обычный скрипт в <head>: он прячет страницу под
+       прелоадер до первой отрисовки. След курсора рисует motion.js. -->
+  <script src="js/motion.js"></script>
   <script src="js/request-form.js" defer></script>
   <script src="js/request-scene.js" defer></script>
-  <script src="js/tail.js" defer></script>
 </head>
 <body>
 <main>
-<header class="navigation"><a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true">✳︎</span> violet</a><span class="studio">Дизайн-студия</span></header>
+<header class="navigation"><a class="logo" href="index.html" aria-label="Violet — на главную"><span class="logo-mark" aria-hidden="true">✳︎</span> violet</a><span class="studio">Дизайн-студия</span></header>
 <section class="brief" aria-labelledby="title">
 <div class="intro"><h1 id="title">Расскажите<br><em>об идее.</em></h1>
 <p>Что вы хотите создать и для кого? Можно начать с пары предложений.</p>
 <div class="constellation" aria-hidden="true"><canvas class="orbit-back"></canvas><b class="sphere"></b><canvas class="orbit-front"></canvas></div>
 </div>
-<form id="brief" action="/api/requests" method="post">
-<h2>Заявка на проект</h2>
-<fieldset><legend>Что нужно сделать?</legend><div class="choices">
+<form id="brief" action="/api/requests" method="post" data-topic="project">
+<fieldset class="topic"><legend class="sr-only">Тема обращения</legend>
+<label><input type="radio" name="topic" value="project" checked><span>Новый проект</span></label>
+<label><input type="radio" name="topic" value="question"><span>Общий вопрос</span></label>
+<i class="topic-pill" aria-hidden="true"></i>
+</fieldset>
+<h2 class="swap" aria-live="polite"><span data-for="project">Заявка на проект</span><span data-for="question">Вопрос студии</span></h2>
+<div class="collapse" data-for="project"><div><fieldset><legend>Что нужно сделать?</legend><div class="choices">
 <label><input type="radio" name="service" value="Айдентика" checked><span>Айдентика</span></label>
 <label><input type="radio" name="service" value="Сайт"><span>Сайт</span></label>
 <label><input type="radio" name="service" value="Анимация"><span>Анимация</span></label>
 <label><input type="radio" name="service" value="Другое"><span>Другое</span></label>
-</div></fieldset>
-<label class="field">О проекте<textarea required name="project" rows="4" maxlength="1800" placeholder="Например, нужен визуальный стиль для музыкального фестиваля"></textarea></label>
+</div></fieldset></div></div>
+<label class="field"><span class="field-name">О проекте</span><textarea required name="project" rows="4" maxlength="1800" placeholder="Например, нужен визуальный стиль для музыкального фестиваля"></textarea></label>
 <div class="contacts"><label class="field">Ваше имя<input required name="person" autocomplete="name" maxlength="100" placeholder="Имя"></label>
 <label class="field">Электронная почта<input required type="email" name="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></label></div>
 <label class="consent"><input type="checkbox" name="consent" value="yes" required><span>Даю согласие на сбор и обработку моих персональных данных на условиях <a href="privacy.html" target="_blank" rel="noopener">Политики конфиденциальности</a>.</span></label>
@@ -41,5 +49,38 @@
 </form></section>
 <footer><span>© Violet Studio 2026</span><a class="back" href="mailto:hello@violet.studio">hello@violet.studio</a></footer>
 </main>
+<script>
+/* Настройки анимации страницы заявки.
+   Движок и описание всех параметров — в js/motion.js. */
+window.VIOLET_MOTION = {
+  loader: { note: "Заявка на проект" },
+  grain: true,
+  menu: {
+    items: [
+      ["Проекты", "index.html#works"],
+      ["О студии", "index.html#about"],
+      ["Процесс", "index.html#process"],
+      ["Заявка", "request.html"]
+    ],
+    email: "hello@violet.studio",
+    note: "Идеи с характером ✳"
+  },
+  reveal: [
+    { s: ".navigation", type: "line", side: "bottom", intro: true },
+    { s: ".logo", type: "fade", delay: 100, intro: true },
+    { s: ".navigation > :not(.logo):not(.menu-slot)", type: "up", delay: 180, intro: true },
+    { s: ".menu-toggle", type: "fade", delay: 300, intro: true },
+    { s: ".intro h1", type: "split", delay: 150, intro: true },
+    { s: ".intro p", type: "up", delay: 450, intro: true },
+    { s: ".constellation", type: "zoom", delay: 350, intro: true },
+    { s: "#brief", type: "up", delay: 250, intro: true },
+    { s: "#brief > :not(.button):not(.trap)", type: "up", stagger: 70, delay: 420, intro: true },
+    { s: "#brief .button", type: "fade", delay: 800, intro: true },
+    { s: "footer", type: "line" },
+    { s: "footer > *", type: "up", stagger: 80 }
+  ],
+  magnetic: [".logo", ".menu-toggle", "#brief .button"]
+};
+</script>
 </body>
 </html>

@@ -21,6 +21,9 @@ from . import mailer, storage
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
 
+# Тема обращения: заявка на проект или общий вопрос (переключатель на request.html).
+# Без темы — заявка на проект, как было до переключателя.
+TOPICS = ("project", "question")
 SERVICES = ("Айдентика", "Сайт", "Анимация", "Другое")
 LIMITS = {"project": 1800, "person": 100, "email": 254}
 EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
@@ -38,13 +41,21 @@ def validate(payload):
     """Возвращает (очищенные данные, ошибки по полям)."""
     data, errors = {}, {}
 
-    service = payload.get("service")
-    if service not in SERVICES:
+    topic = payload.get("topic") or "project"
+    if topic not in TOPICS:
+        errors["topic"] = "Выберите тему: новый проект или общий вопрос."
+        topic = "project"
+    data["topic"] = topic
+    question = topic == "question"
+
+    # Услугу выбирают только для проекта; у вопроса её нет, даже если прислали
+    service = "" if question else payload.get("service")
+    if not question and service not in SERVICES:
         errors["service"] = "Выберите, что нужно сделать."
     data["service"] = service
 
     for field, empty_message in (
-        ("project", "Расскажите немного о проекте."),
+        ("project", "Напишите ваш вопрос." if question else "Расскажите немного о проекте."),
         ("person", "Укажите, как к вам обращаться."),
         ("email", "Укажите электронную почту."),
     ):
@@ -162,7 +173,8 @@ def create_app(config=None):
         """Показать последние заявки."""
         for row in reversed(storage.latest(app.config["DATABASE"], limit)):
             mark = "✉" if row["notified"] else " "
-            click.echo(f"\n№{row['id']} {mark} {row['created_at']}  {row['service']}")
+            kind = "Вопрос" if row["topic"] == "question" else row["service"]
+            click.echo(f"\n№{row['id']} {mark} {row['created_at']}  {kind}")
             click.echo(f"{row['person']} <{row['email']}>")
             click.echo(row["project"])
 

@@ -109,8 +109,11 @@
     schedule();
   }
   function schedule() {
-    if (!frame && visible && !document.hidden && !motion.matches) frame = requestAnimationFrame(tick);
+    // Пока работает 3D-сцена (hero3d.js), 2D не рисуется
+    if (!frame && visible && !document.hidden && !motion.matches && !art.classList.contains('is-3d-only')) frame = requestAnimationFrame(tick);
   }
+  // 3D выключилось — 2D снова рисует
+  art.addEventListener('violet:scene', () => { previous = 0; schedule(); });
   function resize() {
     width = art.clientWidth;
     height = art.clientHeight;
