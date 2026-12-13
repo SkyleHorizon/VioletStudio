@@ -11,11 +11,14 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/request.css">
   <link rel="stylesheet" href="css/privacy.css">
-  <script src="js/tail.js" defer></script>
+  <link rel="stylesheet" href="css/motion.css">
+  <!-- Движок анимации — обычный скрипт в <head>: он прячет страницу под
+       прелоадер до первой отрисовки. След курсора рисует motion.js. -->
+  <script src="js/motion.js"></script>
 </head>
 <body>
 <main>
-<header class="navigation"><a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true">✳︎</span> violet</a><span class="studio">Дизайн-студия</span></header>
+<header class="navigation"><a class="logo" href="index.html" aria-label="Violet — на главную"><span class="logo-mark" aria-hidden="true">✳︎</span> violet</a><span class="studio">Дизайн-студия</span></header>
 
 <!--
   Шаблон. Перед запуском заполните всё, что выделено <mark class="todo">,
@@ -70,5 +73,36 @@
 
 <footer><span>© Violet Studio 2026</span><a class="back" href="request.html">Вернуться к заявке</a></footer>
 </main>
+<script>
+/* Настройки анимации страницы политики.
+   Движок и описание всех параметров — в js/motion.js.
+   Текст документа проявляется спокойно, без смены порядка чтения. */
+window.VIOLET_MOTION = {
+  loader: { note: "Политика конфиденциальности" },
+  grain: true,
+  menu: {
+    items: [
+      ["Проекты", "index.html#works"],
+      ["О студии", "index.html#about"],
+      ["Процесс", "index.html#process"],
+      ["Заявка", "request.html"]
+    ],
+    email: "hello@violet.studio",
+    note: "Идеи с характером ✳"
+  },
+  reveal: [
+    { s: ".navigation", type: "line", side: "bottom", intro: true },
+    { s: ".logo", type: "fade", delay: 100, intro: true },
+    { s: ".navigation > :not(.logo):not(.menu-slot)", type: "up", delay: 180, intro: true },
+    { s: ".menu-toggle", type: "fade", delay: 300, intro: true },
+    { s: ".policy h1", type: "split", delay: 150, intro: true },
+    { s: ".policy-date", type: "up", delay: 450, intro: true },
+    { s: ".policy > h2, .policy > h2 ~ p, .policy > ul", type: "up", stagger: 60 },
+    { s: "footer", type: "line" },
+    { s: "footer > *", type: "up", stagger: 80 }
+  ],
+  magnetic: [".logo", ".menu-toggle"]
+};
+</script>
 </body>
 </html>

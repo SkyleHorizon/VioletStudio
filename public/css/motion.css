@@ -1315,3 +1315,14 @@ html.has-cursor :is(textarea, input:not([type="radio"]):not([type="checkbox"])) 
 @media print, (forced-colors: active) {
   .grain { display: none; }
 }
+
+/* При печати текст, до которого ещё не докрутили, должен быть виден
+   (важно для политики конфиденциальности): всё — в конечном виде */
+@media print {
+  .motion :is(.rv-up, .rv-fade, .rv-zoom, .rv-clip, .rv-expand) {
+    opacity: 1 !important; translate: none !important; scale: none !important;
+    clip-path: none !important; animation: none !important;
+  }
+  .motion .split .w-i { transform: none !important; transition: none !important; }
+  .motion .rv-line::before { scale: 1 1 !important; transition: none !important; }
+}
