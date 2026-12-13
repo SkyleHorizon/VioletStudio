@@ -1,0 +1,234 @@
+/* «Мир»: окно с проектами на орбите (js/world3d.js). Без 3D кнопки нет,
+   и эти стили не используются. */
+
+/* Кнопка в разделе проектов — в паре с кнопкой фильтра */
+.world-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+  height: 42px;
+  padding: 0 18px 0 15px;
+  border: 1px solid #d5adff66;
+  border-radius: 99px;
+  background: #d5adff0c;
+  color: #eedfff;
+  font: 600 14px/1 Manrope, Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .3s, color .3s;
+}
+.world-toggle:hover { background: #bd8cf2; color: #211032; }
+.world-toggle:focus-visible { outline: 2px solid #e7baff; outline-offset: 3px; }
+.world-toggle-short { display: none; }
+@media (max-width: 800px) {
+  .world-toggle-long { display: none; }
+  .world-toggle-short { display: inline; }
+}
+.world-toggle-spark { color: #c58cff; font-size: 13px; transition: transform .6s cubic-bezier(.2,.7,.2,1), color .3s; }
+.world-toggle:hover .world-toggle-spark { color: #211032; transform: rotate(180deg); }
+
+/* Под открытым окном страница не прокручивается и не сдвигается */
+html.world-open {
+  overflow: hidden;
+  padding-right: var(--scrollbar, 0px);
+}
+html.world-open :is(.menu-toggle.is-floating, .sound-toggle) { visibility: hidden; }
+
+/* Окно раскрывается кругом от кнопки и так же сворачивается */
+.world {
+  position: fixed;
+  inset: 0;
+  z-index: 1002;
+  overflow: hidden;
+  color: #fff;
+  font-family: Manrope, Arial, sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 46%, #43198066, transparent 58%),
+    radial-gradient(ellipse at 15% 110%, #2b0f52, transparent 55%),
+    #0d0718;
+  visibility: hidden;
+  clip-path: circle(0 at var(--wx, 50%) var(--wy, 50%));
+  transition: clip-path .85s cubic-bezier(.7,0,.25,1), visibility 0s .85s;
+}
+.world.is-open {
+  visibility: visible;
+  clip-path: circle(150vmax at var(--wx, 50%) var(--wy, 50%));
+  transition: clip-path .95s cubic-bezier(.65,0,.2,1), visibility 0s;
+}
+
+.world-stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.world-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity .9s ease .1s;
+}
+.world.is-ready .world-canvas { opacity: 1; }
+
+.world-loading {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  margin: 0;
+  translate: -50% -50%;
+  color: #d9bcff;
+  font-size: 13px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transition: opacity .4s;
+}
+.world.is-ready .world-loading { opacity: 0; }
+
+/* Верх: название и «Закрыть» */
+.world-head {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(18px, 3vw, 34px) clamp(20px, 4vw, 56px);
+  pointer-events: none;
+}
+.world-title {
+  margin: 0;
+  color: #d9bcff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.world-title-num { color: #8f6cc0; }
+.world-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 16px 0 20px;
+  border: 1px solid #ffffff2b;
+  border-radius: 99px;
+  background: #ffffff0d;
+  color: #fff;
+  font: 700 12px/1 Manrope, Arial, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background .3s, color .3s, border-color .3s;
+}
+.world-close i { position: relative; width: 14px; height: 14px; }
+.world-close i::before, .world-close i::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  rotate: 45deg;
+  transition: rotate .4s cubic-bezier(.2,.7,.2,1);
+}
+.world-close i::after { rotate: -45deg; }
+.world-close:hover { background: #bd8cf2; border-color: #bd8cf2; color: #211032; }
+.world-close:hover i::before { rotate: 135deg; }
+.world-close:hover i::after { rotate: 45deg; }
+.world-close:focus-visible { outline: 2px solid #e7baff; outline-offset: 3px; }
+
+/* Низ: текущий проект, подсказка и кнопки проектов */
+.world-info {
+  position: absolute;
+  left: clamp(20px, 4vw, 56px);
+  bottom: clamp(96px, 13vh, 130px);
+  max-width: min(420px, 60vw);
+  pointer-events: none;
+}
+.world-info p { margin: 0; }
+.world-num { color: #bd8cf2; font-size: 12px; font-weight: 700; letter-spacing: .16em; }
+.world-name {
+  margin-top: 10px !important;
+  font-size: clamp(34px, 4.4vw, 58px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+.world-cat { margin-top: 12px !important; color: #ffffffd9; font-size: 15px; line-height: 1.5; }
+.world-tags { margin-top: 6px !important; color: #c9a6ff; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.world-info.is-in > * { animation: world-in .7s cubic-bezier(.2,.7,.2,1) backwards; }
+.world-info.is-in > :nth-child(2) { animation-delay: .05s; }
+.world-info.is-in > :nth-child(3) { animation-delay: .1s; }
+.world-info.is-in > :nth-child(4) { animation-delay: .15s; }
+@keyframes world-in {
+  from { opacity: 0; translate: 0 14px; }
+}
+
+.world-hint {
+  position: absolute;
+  right: clamp(20px, 4vw, 56px);
+  bottom: clamp(96px, 13vh, 130px);
+  margin: 0;
+  color: #ffffff8c;
+  font-size: 12px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.world-index {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 clamp(12px, 3vw, 40px) clamp(18px, 3vw, 30px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.world-index::-webkit-scrollbar { display: none; }
+.world-index button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: none;
+  color: #ffffff8c;
+  font: 600 14px/1 Manrope, Arial, sans-serif;
+  cursor: pointer;
+  transition: color .3s, border-color .3s, background .3s;
+}
+.world-index-num { color: #8f6cc0; font-size: 10px; letter-spacing: .06em; transition: color .3s; }
+.world-index button:hover { color: #fff; }
+.world-index button[aria-current] { border-color: #d5adff66; background: #d5adff14; color: #fff; }
+.world-index button[aria-current] .world-index-num { color: #d9bcff; }
+.world-index button:focus-visible { outline: 2px solid #e7baff; outline-offset: 2px; }
+
+/* Подписи и кнопки появляются вслед за кругом */
+.world :is(.world-head, .world-info, .world-hint, .world-index) {
+  opacity: 0;
+  transition: opacity .3s;
+}
+.world.is-open :is(.world-head, .world-info, .world-hint, .world-index) {
+  opacity: 1;
+  transition: opacity .6s ease .45s;
+}
+
+@media (max-width: 700px) {
+  .world-info { bottom: 88px; max-width: calc(100vw - 40px); }
+  .world-hint { display: none; }
+  .world-index { justify-content: flex-start; }
+  .world-close span { display: none; }
+  .world-close { width: 44px; padding: 0; justify-content: center; }
+}
+
+@media print {
+  .world, .world-toggle { display: none !important; }
+}

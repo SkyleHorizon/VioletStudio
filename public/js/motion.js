@@ -1233,6 +1233,7 @@
       walk(document.body);
       return () => marked.forEach((node) => { node.inert = false; });
     }
+    api.isolate = isolate; // для окон других скриптов (галерея «Мир»)
 
     /* Текст по буквам для прокрутки: слово не переносится по частям,
        при copy у каждой буквы есть копия снизу (её рисует CSS) */

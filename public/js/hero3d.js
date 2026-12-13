@@ -50,6 +50,9 @@
    Для проверки: адрес страницы с ?scene=3d — 3D всегда (без проверки
    скорости), ?scene=2d — всегда 2D, ?post=0 — без пост-обработки.
 
+   Для других 3D-сцен: window.VioletMotion.three3d = { allowed(), load(),
+   shaders } — проверка устройства, тот же модуль Three.js и шейдеры
+   света и искр (ими пользуется world3d.js).
    Для следующих задач: window.VioletMotion.hero = { THREE, renderer,
    scene, camera, mode, stats, post, setPost, travel }, событие
    "violet:scene" на контейнере (e.detail.mode — "3d" или "2d").
@@ -83,6 +86,12 @@
   // и картинками: так сцена готова примерно на секунду раньше
   const early = allowed() ? import(THREE_URL) : null;
   if (early) early.catch(() => {}); // ошибку разберёт start()
+
+  // Для других 3D-сцен сайта (галерея «Мир», world3d.js): та же проверка
+  // устройства и тот же модуль Three.js, без второй загрузки. Шейдеры
+  // света и искр добавляются в конце файла
+  const shared = (window.VioletMotion = window.VioletMotion || {});
+  shared.three3d = { allowed, load: () => early || import(THREE_URL) };
 
   function start() {
     const CONFIG = window.VIOLET_MOTION || {};
@@ -1420,6 +1429,8 @@
       fail("compile");
     });
   }
+
+  shared.three3d.shaders = { CORE_VS, CORE_FS, SPARK_VS, SPARK_FS };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
   else start();
