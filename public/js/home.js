@@ -24,36 +24,6 @@ document.querySelectorAll(".button").forEach((button) => {
   });
 });
 
-document.querySelectorAll(".work-card").forEach((card) => {
-  card.addEventListener("click", (event) => {
-    const cover = card.querySelector(".work-cover");
-    const bounds = cover.getBoundingClientRect();
-
-
-    const clickedCover =
-      event.detail > 0 && cover.contains(event.target);
-
-    const x = clickedCover
-      ? event.clientX - bounds.left
-      : bounds.width / 2;
-
-    const y = clickedCover
-      ? event.clientY - bounds.top
-      : bounds.height / 2;
-
-    cover.querySelector(".work-flash")?.remove();
-
-    const flash = document.createElement("span");
-    flash.className = "work-flash";
-    flash.setAttribute("aria-hidden", "true");
-    flash.style.setProperty("--flash-x", `${x}px`);
-    flash.style.setProperty("--flash-y", `${y}px`);
-
-    cover.appendChild(flash);
-    setTimeout(() => flash.remove(), 800);
-  });
-});
-
 // Плавное магнитное притяжение шара с инерцией
 const art = document.querySelector(".art");
 const sphere = art?.querySelector(".sphere");
@@ -162,27 +132,7 @@ if (art && sphere) {
   new ResizeObserver(() => { target = null; update(); }).observe(track);
   update();
 
-  let last = 0, sign = 0, total = 0;
-  track.addEventListener("wheel", event => {
-    if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-    const direction = Math.sign(event.deltaY);
-    if (!direction || atEdge(direction) && (target === null || Math.abs(target - track.scrollLeft) < 1)) return;
-    event.preventDefault();
-    const now = performance.now();
-    if (sign !== direction || now - last > 160) total = 0;
-    sign = direction;
-    last = now;
-    total += Math.abs(event.deltaY) * (event.deltaMode ? 40 : 1);
-    if (total >= 35) {
-      move(direction);
-      total = Math.abs(event.deltaY) >= 80 || event.deltaMode ? 0 : -220;
-    }
-  }, { passive:false });
-
-  track.addEventListener("keydown", event => {
-    if (!["ArrowLeft","ArrowRight"].includes(event.key)) return;
-    event.preventDefault();
-    const adjacent = cards[cards.indexOf(event.target) + (event.key === "ArrowRight" ? 1 : -1)];
-    adjacent?.focus();
-  });
+  // Вертикальное колесо не перехватываем: оно прокручивает страницу.
+  // Горизонтальный свайп тачпада, Shift+колесо и стрелки (когда лента
+  // в фокусе) браузер листает сам, scroll-snap выравнивает по карточкам.
 })();
