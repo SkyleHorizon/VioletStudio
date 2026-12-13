@@ -26,8 +26,9 @@
    не дома, холст сцены растянут на заголовок, а дома снова занимает
    только свой блок: большой холст дороже рисовать.
 
-   Three.js загружается с jsDelivr: сайт открывается и с диска, а модули
-   с диска браузер не загружает. Если 3D недоступно, остаётся 2D-сцена:
+   Three.js — своя копия в js/vendor (та же сборка, что на jsDelivr); если
+   страница открыта прямо с диска, откуда браузер модули не загружает, —
+   с jsDelivr. Если 3D недоступно, остаётся 2D-сцена:
      — «уменьшение движения», экономия трафика, слабое устройство
        (меньше 4 ядер или 4 ГБ памяти);
      — нет WebGL 2 или отрисовка только программная;
@@ -41,7 +42,7 @@
 
    Настройки — window.VIOLET_MOTION.hero3d:
      el      контейнер сцены (по умолчанию ".art")
-     three   адрес модуля Three.js (по умолчанию jsDelivr, 0.187.0)
+     three   адрес модуля Three.js (по умолчанию своя копия 0.187.0)
      post    false — без пост-обработки; объект — множители силы:
              { bloom: 1, aberration: 1 } (свечение и расхождение каналов)
      title   заголовок, который шар показывает в стекле, например ".hero h1";
@@ -62,7 +63,12 @@
    этапов запуска (timing, мс от начала загрузки страницы).
    ================================================================ */
 (function () {
-  const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.187.0/+esm";
+  // Three.js — своя копия рядом со скриптом (js/vendor). Страница, открытая
+  // прямо с диска, модули оттуда загрузить не может — тогда с jsDelivr
+  const THREE_CDN = "https://cdn.jsdelivr.net/npm/three@0.187.0/+esm";
+  const THREE_URL = location.protocol === "file:" || !document.currentScript
+    ? THREE_CDN
+    : new URL("vendor/three-0.187.0.min.js", document.currentScript.src).href;
   const TAU = Math.PI * 2;
   const root = document.documentElement;
   const params = new URLSearchParams(location.search);
@@ -118,10 +124,15 @@
     const timeout = new Promise((_, reject) =>
       setTimeout(() => reject(new Error("Three.js не загрузился за 9 секунд")), 9000));
     const module = opts.three && opts.three !== THREE_URL ? import(opts.three) : early || import(THREE_URL);
+    const painted = Promise.race([document.fonts ? document.fonts.ready : null, new Promise((r) => setTimeout(r, 700))]
+      .filter(Boolean))
+      .then(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0))));
     Promise.race([module, timeout])
-      // Сцена собирается отдельной задачей: если модуль уже пришёл, сборка
-      // не задержит остальные скрипты страницы, которые ждут DOMContentLoaded
-      .then((THREE) => new Promise((resolve) => setTimeout(() => resolve(THREE), 0)))
+      // Сцена собирается отдельной задачей и только после того, как на экране
+      // появился текст прелоадера (шрифт загрузился или прошло 0,7 с, как
+      // в motion.js): на медленном устройстве сборка надолго займёт процессор,
+      // и пусть к этому времени на экране уже что-то будет
+      .then((THREE) => painted.then(() => THREE))
       .then((THREE) => build(THREE, {
         art, api, root, settle, forced: force === "3d",
         title: opts.title ? document.querySelector(opts.title) : null,
