@@ -1507,8 +1507,8 @@
 
 
 /* ---------- 4. Звук ----------
-   Всё синтезируется через Web Audio: тихий фон-дыхание и короткие звуки
-   интерфейса. Браузер разрешает звук только после нажатия, поэтому
+   Всё синтезируется через Web Audio: только короткие звуки интерфейса,
+   постоянного фона нет. Браузер разрешает звук только после нажатия, поэтому
    выбранный звук включается с первым касанием или клавишей. */
 (function () {
   function start() {
@@ -1517,7 +1517,7 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     if (CONFIG.sound === false || !AC || document.querySelector(".sound-toggle")) return;
     const root = document.documentElement;
-    let ctx = null, master, ambient = null, noise, armed = false, lastTick = 0;
+    let ctx = null, master, noise, armed = false, lastTick = 0;
 
     const btn = document.createElement("button");
     btn.type = "button";
@@ -1543,34 +1543,6 @@
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
 
-    // Фон: мягкий аккорд за фильтром, который медленно «дышит»
-    function startAmbient() {
-      if (ambient) return;
-      const out = ctx.createGain();
-      out.gain.value = 0.05;
-      const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 520;
-      filter.Q.value = 0.7;
-      const lfo = ctx.createOscillator();
-      const depth = ctx.createGain();
-      lfo.frequency.value = 0.06;
-      depth.gain.value = 260;
-      lfo.connect(depth).connect(filter.frequency);
-      const oscs = [[110, 0, "triangle"], [164.8, 4, "sine"], [220, -5, "triangle"], [329.6, 7, "sine"]].map(([f, det, type]) => {
-        const o = ctx.createOscillator();
-        o.type = type;
-        o.frequency.value = f;
-        o.detune.value = det;
-        o.connect(filter);
-        o.start();
-        return o;
-      });
-      lfo.start();
-      filter.connect(out).connect(master);
-      ambient = { out, oscs, lfo };
-    }
-
     function fade(to, time) {
       const now = ctx.currentTime;
       master.gain.cancelScheduledValues(now);
@@ -1581,8 +1553,7 @@
     function on(fromGesture) {
       setup();
       if (ctx.state === "suspended") ctx.resume();
-      startAmbient();
-      fade(1, 2.5);
+      fade(1, 0.3);
       if (fromGesture) play("chime");
     }
     function off() {
