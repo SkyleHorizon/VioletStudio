@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 from flask import Flask, jsonify, request, send_from_directory
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from . import mailer, storage
+from . import delivery, mailer, storage
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
@@ -126,6 +126,7 @@ def create_app(config=None):
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
     storage.init(app.config["DATABASE"])
+    delivery.init(app)  # сжатие и кэш файлов сайта
     limiter = RateLimiter(app.config["RATE_LIMIT"], app.config["RATE_WINDOW"])
 
     @app.get("/")
