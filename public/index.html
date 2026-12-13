@@ -10,9 +10,14 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/motion.css">
+  <!-- Движок анимации и 3D-сцена — обычные скрипты в <head>: движок прячет
+       страницу под прелоадер до первой отрисовки, а Three.js начинает
+       загружаться как можно раньше. След курсора рисует motion.js. -->
+  <script src="js/motion.js"></script>
+  <script src="js/hero3d.js"></script>
   <script src="js/home.js" defer></script>
   <script src="js/hero-scene.js" defer></script>
-  <script src="js/tail.js" defer></script>
 </head>
 <body>
 <main>
@@ -82,7 +87,20 @@
       <span class="card-symbol" aria-hidden="true">↗</span>
     </article>
   </section>
-  <section class="works" aria-labelledby="works-title">
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <div class="marquee-group">
+        <span>Айдентика</span><i>✳</i>
+        <span class="is-outline">Сайты</span><i>✦</i>
+        <span>Анимация</span><i>✳</i>
+        <span class="is-outline">Упаковка</span><i>✦</i>
+        <span>Идеи с характером</span><i>✳</i>
+      </div>
+    </div>
+  </div>
+
+  <section class="works" id="works" aria-labelledby="works-title">
   <div class="works-heading">
     <div>
       <span class="works-eyebrow">ИЗБРАННЫЕ ПРОЕКТЫ</span>
@@ -96,7 +114,7 @@
   </div>
 
   <div class="works-grid" id="portfolio" tabindex="0" role="region" aria-label="Проекты, лента прокручивается по горизонтали">
-    <article class="work-card">
+    <article class="work-card" data-tags="Айдентика, Сайты">
       <span class="work-cover cover-orbita" aria-hidden="true">
         <span class="cover-tag">DIGITAL EXPERIENCE</span>
         <span class="orbita-planet"></span>
@@ -114,7 +132,7 @@
       </span>
     </article>
 
-    <article class="work-card">
+    <article class="work-card" data-tags="Айдентика">
       <span class="work-cover cover-forma" aria-hidden="true">
         <span class="cover-tag">ART & CULTURE</span>
         <span class="forma-shape forma-shape-one"></span>
@@ -132,7 +150,7 @@
       </span>
     </article>
 
-    <article class="work-card">
+    <article class="work-card" data-tags="Айдентика, Анимация">
       <span class="work-cover cover-pulse" aria-hidden="true">
         <span class="cover-tag">SOUND & MOTION</span>
         <span class="pulse-rings"></span>
@@ -149,7 +167,7 @@
       </span>
     </article>
 
-    <article class="work-card">
+    <article class="work-card" data-tags="Айдентика, Анимация">
       <span class="work-cover cover-prisma" aria-hidden="true">
         <span class="cover-tag">LIGHT & SPACE</span>
         <span class="cover-art"></span>
@@ -165,7 +183,7 @@
       </span>
     </article>
 
-    <article class="work-card">
+    <article class="work-card" data-tags="Упаковка">
       <span class="work-cover cover-bloom" aria-hidden="true">
         <span class="cover-tag">BEAUTY & CARE</span>
         <span class="cover-art"></span>
@@ -181,7 +199,7 @@
       </span>
     </article>
 
-    <article class="work-card">
+    <article class="work-card" data-tags="Сайты">
       <span class="work-cover cover-axis" aria-hidden="true">
         <span class="cover-tag">ARCHITECTURE</span>
         <span class="cover-art"></span>
@@ -200,7 +218,7 @@
 
   <p class="works-note">Вымышленные проекты · Исследования цвета и формы</p>
 </section>
-  <section class="about" aria-labelledby="about-title">
+  <section class="about" id="about" aria-labelledby="about-title">
   <div class="about-visual" aria-hidden="true">
     <div class="about-glow"></div>
     <span class="about-orbit about-orbit-one"></span>
@@ -261,7 +279,7 @@
   <span class="contact-email">hello@violet.studio</span>
 </section>
   
-  <section class="process-final" aria-labelledby="process-title">
+  <section class="process-final" id="process" aria-labelledby="process-title">
   <div class="process-final-intro">
     <h2 id="process-title">Всё начинается <em>с идеи.</em></h2>
     <p>Четыре шага от первого разговора до запуска.</p>
@@ -281,11 +299,99 @@
     <li><strong>Запускаем.</strong> Готовим и передаём финальные материалы.</li>
   </ol>
 </section>
-  
+
+  <div class="footer-word" aria-hidden="true">violet</div>
+
   <footer>
     <span>© Violet Studio 2026</span>
     <a href="privacy.html">Политика конфиденциальности</a>
   </footer>
 </main>
+<script>
+/* Настройки анимации главной страницы.
+   Движок и описание всех параметров — в js/motion.js,
+   3D-сцена первого экрана — в js/hero3d.js. */
+window.VIOLET_MOTION = {
+  loader: { note: "Независимая дизайн-студия" },
+  grain: true,
+  menu: {
+    items: [
+      ["Проекты", "#works"],
+      ["О студии", "#about"],
+      ["Процесс", "#process"],
+      ["Заявка", "request.html"]
+    ],
+    email: "hello@violet.studio",
+    note: "Идеи с характером ✳"
+  },
+  hero3d: { el: ".art" },
+  // Направления карточек — в их data-tags
+  filter: {
+    list: "#portfolio",
+    place: ".works-nav",
+    count: ".works-count",
+    tags: ["Айдентика", "Сайты", "Анимация", "Упаковка"],
+    title: "Направления",
+    note: "Вымышленные проекты · исследования цвета и формы"
+  },
+  reveal: [
+    { s: ".navigation", type: "line", side: "bottom", intro: true },
+    { s: ".logo", type: "fade", delay: 100, intro: true },
+    // Фраза в шапке — шторкой, без прозрачности: если прозрачность
+    // анимируется, Chrome на миг рисует все крутящиеся фразы сразу
+    { s: ".navigation > :not(.logo):not(.menu-slot)", type: "clip", delay: 180, intro: true },
+    { s: ".menu-toggle", type: "fade", delay: 300, intro: true },
+    { s: ".hero h1", type: "split", delay: 150, intro: true },
+    { s: ".hero-content > p", type: "up", delay: 520, intro: true },
+    { s: ".hero-actions", type: "up", delay: 640, intro: true },
+    { s: ".art", type: "zoom", delay: 250, intro: true },
+
+    { s: ".features .card", type: "up", stagger: 110 },
+    { s: ".marquee", type: "fade" },
+
+    { s: ".works", type: "line" },
+    { s: ".works-eyebrow, .works-count, .filter-toggle, .works-nav", type: "up", stagger: 80 },
+    { s: ".works-heading h2", type: "split", delay: 100 },
+    { s: ".work-cover", type: "clip", stagger: 120, mod: 3, r: "18px 18px 0 0", innerZoom: true },
+    { s: ".work-info", type: "up", stagger: 120, delay: 250, mod: 3 },
+    { s: ".works-note", type: "up" },
+
+    { s: ".about", type: "line" },
+    { s: ".about-visual", type: "clip", r: "24px" },
+    { s: ".about-content h2", type: "split", delay: 120 },
+    { s: ".about-eyebrow, .about-lead, .about-description", type: "up", stagger: 90 },
+    { s: ".about-fact", type: "up", stagger: 110, delay: 200 },
+
+    { s: ".contact", type: "expand", r: "24px" },
+    { s: ".contact-eyebrow", type: "up", delay: 250 },
+    { s: ".contact h2", type: "split", delay: 300 },
+    { s: ".contact p", type: "up", delay: 500 },
+    { s: ".contact-button, .contact-email", type: "fade", stagger: 120, delay: 650 },
+
+    { s: ".process-final", type: "expand", r: "28px" },
+    { s: ".process-final h2", type: "split", delay: 250 },
+    { s: ".process-final-intro p", type: "up", delay: 400 },
+    { s: ".process-final-button", type: "fade", delay: 550 },
+    { s: ".process-final-steps li", type: "up", stagger: 90, delay: 300 },
+
+    { s: ".footer-word", type: "chars" },
+    { s: "footer", type: "line" },
+    { s: "footer > *", type: "up", stagger: 80 }
+  ],
+  parallax: [
+    [".art", 0.1],
+    [".about-mark", 0.12],
+    [".about-sticker", -0.12],
+    [".contact-orb-one", 0.3],
+    [".contact-orb-two", -0.25]
+  ],
+  magnetic: [".logo", ".menu-toggle", ".button-primary", ".works-nav button", ".filter-toggle", ".contact-button", ".process-final-button"],
+  hover: [".about-fact"],
+  // Карточки проектов — витрина: курсор над лентой показывает «Тянуть»
+  drag: ["#portfolio"],
+  hold: [[".art", "Держите ✦", 1200]],
+  marquee: ".marquee-track"
+};
+</script>
 </body>
 </html>

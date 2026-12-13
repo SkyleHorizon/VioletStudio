@@ -97,6 +97,25 @@ if (art && sphere) {
     x = y = targetX = targetY = 0;
     render();
   });
+
+  // Удержали курсор на шаре (hold в настройках анимации): вспышка и две
+  // волны света. Событие "violet:hold" присылает motion.js
+  art.addEventListener("violet:hold", () => {
+    art.classList.remove("is-ignited");
+    art.querySelectorAll(".ignite-wave").forEach((wave) => wave.remove());
+    void art.offsetWidth; // перезапуск анимации при повторном удержании
+    art.classList.add("is-ignited");
+    for (let i = 0; i < 2; i++) {
+      const wave = document.createElement("span");
+      wave.className = "ignite-wave";
+      wave.style.width = sphere.offsetWidth + "px";
+      sphere.after(wave);
+    }
+    setTimeout(() => {
+      art.classList.remove("is-ignited");
+      art.querySelectorAll(".ignite-wave").forEach((wave) => wave.remove());
+    }, 1700);
+  });
 }
 
 // Горизонтальная прокрутка портфолио
@@ -105,7 +124,12 @@ if (art && sphere) {
   const [prev, next] = document.querySelectorAll(".works-nav button");
   const cards = [...track.children];
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
+  // Карточки, скрытые фильтром направлений (motion.js), не считаем
+  const shown = () => cards.filter(card => !card.hidden);
+  const step = () => {
+    const [a, b] = shown();
+    return a && b ? b.offsetLeft - a.offsetLeft : track.clientWidth;
+  };
   const limit = () => track.scrollWidth - track.clientWidth;
   const atEdge = direction => direction > 0
     ? track.scrollLeft >= limit() - 1
@@ -130,6 +154,8 @@ if (art && sphere) {
   track.addEventListener("scrollend", () => { target = null; });
   track.addEventListener("pointerdown", () => { target = null; });
   new ResizeObserver(() => { target = null; update(); }).observe(track);
+  // Фильтр поменял набор карточек
+  track.addEventListener("violet:filter", () => { target = null; update(); });
   update();
 
   // Вертикальное колесо не перехватываем: оно прокручивает страницу.
