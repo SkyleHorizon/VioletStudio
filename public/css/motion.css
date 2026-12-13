@@ -310,6 +310,9 @@
 .filter-toggle-icon i { width: 100%; height: 1.5px; border-radius: 2px; background: currentColor; }
 .filter-toggle-icon i:nth-child(2) { width: 64%; }
 .filter-toggle-icon i:nth-child(3) { width: 30%; }
+/* Цифры у пунктов фильтра и меню — из data-n, а не текстом: тогда видимый
+   текст кнопки совпадает с её названием для читалок (см. motion.js) */
+.filter-toggle-num::after, .filter-num::after, .menu-num::after { content: attr(data-n); }
 .filter-toggle-num { align-self: flex-start; margin: 11px 0 0 -4px; color: #bd8cf2; font-size: 10px; letter-spacing: .04em; transition: color .3s; }
 .filter-toggle:hover .filter-toggle-num { color: #211032; }
 
@@ -1013,6 +1016,10 @@ html.menu-instant :is(.menu, .menu *, .menu-toggle *) { transition: none !import
 .motion .rv-clip:not(.is-in) { clip-path: inset(100% 0 0 0 round var(--r, 18px)); }
 .motion .rv-expand:not(.is-in) { opacity: 0; clip-path: inset(14% 8% round var(--r, 24px)); }
 
+/* Раздел, куда переехал фокус после ссылки-якоря: рамка вокруг
+   всего раздела не нужна, его и так видно */
+.v-target:focus { outline: none; }
+
 /* translate и scale не действуют на строчные элементы — motion.js
    помечает такие классом rv-inline */
 .motion .rv-inline { display: inline-block; }
@@ -1022,6 +1029,8 @@ html.menu-instant :is(.menu, .menu *, .menu-toggle *) { transition: none !import
 .motion .rv-zoom.is-in { animation: rv-zoom 1.8s var(--ease-out) var(--d, 0ms) backwards; }
 .motion .rv-clip.is-in { animation: rv-clip 1.4s var(--ease-io) var(--d, 0ms) backwards; }
 .motion .rv-expand.is-in { animation: rv-expand 1.5s var(--ease-io) var(--d, 0ms) backwards; }
+/* Пришёл фокус с клавиатуры — блок проявляется быстро (motion.js) */
+.motion .rv-focus.is-in { animation-duration: .4s; }
 
 /* innerZoom: содержимое внутри шторки ещё и уменьшается. rv-child
    ставится только детям, которые были в разметке при запуске. */

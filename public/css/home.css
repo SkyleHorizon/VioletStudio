@@ -17,7 +17,7 @@ button {
   font: inherit;
 }
 
-main {
+.page {
   max-width: 1240px;
   margin: auto;
   padding: 0 40px;
@@ -149,6 +149,11 @@ h1 em {
 
 .button-primary span {
   margin-left: 22px;
+}
+
+.hero-actions .button {
+  flex: none;
+  white-space: nowrap;
 }
 
 .action-note {
@@ -332,7 +337,7 @@ footer a {
 }
 
 @media (max-width: 800px) {
-  main { padding: 0 24px; }
+  .page { padding: 0 24px; }
   .hero { grid-template-columns: 1fr; padding: 45px 0 25px; }
   h1 { font-size: clamp(40px, 8vw, 64px); }
   .art { height: 360px; }
@@ -346,6 +351,7 @@ footer a {
   .orbit-two { width: 270px; }
   .hero-actions { gap: 14px; }
   .button-primary { padding: 15px 18px; }
+  .button-primary span { margin-left: 12px; }
   .floating-label { right: 5px; }
   h1 { letter-spacing: -2px; }
 }

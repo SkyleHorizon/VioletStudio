@@ -226,6 +226,12 @@
 
     if (!cssReady) { plain(); return; }
 
+    // Кому каждый кадр нужна прокрутка: цикл кадров читает scrollY один
+    // раз и передаёт его сюда. Своё чтение scrollY в событии scroll
+    // заставляет браузер лишний раз пересчитывать стили посреди кадра.
+    const perFrame = [];
+    const looping = !reduced && root.classList.contains("motion");
+
     // Меню — это навигация, поэтому оно есть и при «уменьшении движения»
     if (CONFIG.menu) createMenu(CONFIG.menu);
     // Фильтр проектов тоже работает всегда, анимация — только при .motion
@@ -385,6 +391,26 @@
       scroll.current = scrollY;
       scroll.target = target ? sectionY(target) : 0;
       scroll.active = true;
+      // Фокус переезжает туда же, куда едет страница: следующий Tab
+      // пойдёт по этому разделу, а не с начала страницы
+      if (target) {
+        if (!target.matches("a[href], button, input, select, textarea, [tabindex]")) {
+          target.setAttribute("tabindex", "-1");
+          target.classList.add("v-target");
+        }
+        target.focus({ preventScroll: true });
+      }
+    });
+
+    // Фокус с клавиатуры пришёл в блок, который ещё проявляется: он
+    // показывается сразу, без своей задержки, иначе рамка фокуса
+    // обводит пустое место
+    document.addEventListener("focusin", (e) => {
+      for (let el = e.target; el && el !== document.body; el = el.parentElement) {
+        if (!el.matches(".rv-up, .rv-fade, .rv-zoom, .rv-clip, .rv-expand")) continue;
+        el.style.setProperty("--d", "0ms");
+        el.classList.add("is-in", "rv-focus");
+      }
     });
 
     /* Параллакс */
@@ -688,6 +714,7 @@
 
       const v = (scrollY - lastY) * 16.67 / dt;
       lastY = scrollY;
+      for (const task of perFrame) task(lastY);
       velocity += (v - velocity) * ease(dt, 90);
       if (Math.abs(velocity) < 0.01) velocity = 0;
       api.velocity = velocity;
@@ -989,7 +1016,9 @@
         const num = document.createElement("span");
         num.className = "filter-num";
         num.setAttribute("aria-hidden", "true");
-        num.textContent = pad(n);
+        // Цифры рисует CSS (::after из data-n): тогда видимый текст кнопки
+        // совпадает с её названием, и голосовое управление её находит
+        num.dataset.n = pad(n);
         button.append(label, num);
         li.append(button);
         panel.querySelector(".filter-list").append(li);
@@ -1029,7 +1058,7 @@
         const n = total(tag);
         options.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tag === tag)));
         toggle.querySelector(".filter-toggle-text").textContent = tag || allLabel;
-        toggle.querySelector(".filter-toggle-num").textContent = pad(n);
+        toggle.querySelector(".filter-toggle-num").dataset.n = pad(n);
         toggle.setAttribute("aria-label", `Фильтр проектов: ${tag || allLabel}, ${plural(n)}`);
         toggle.classList.toggle("is-filtered", !!tag);
         if (countEl) countEl.textContent = countText.replace(/\d+\s*$/, pad(n));
@@ -1292,6 +1321,8 @@
       const menu = document.createElement("div");
       menu.className = "menu";
       menu.id = "site-menu";
+      menu.setAttribute("role", "region");
+      menu.setAttribute("aria-label", "Меню");
       menu.innerHTML = `
         <div class="menu-deco" aria-hidden="true">
           <div class="menu-glow"></div>
@@ -1315,7 +1346,7 @@
         const num = document.createElement("span");
         num.className = "menu-num";
         num.setAttribute("aria-hidden", "true");
-        num.textContent = String(row + 1).padStart(2, "0");
+        num.dataset.n = String(row + 1).padStart(2, "0"); // цифры рисует CSS, как в фильтре
         const text = document.createElement("span");
         text.className = "menu-label";
         text.setAttribute("aria-hidden", "true");
@@ -1337,8 +1368,8 @@
       /* Кнопка на виду: как только она доезжает до верха экрана,
          то закрепляется там. Место в шапке за ней сохраняется. */
       let floatAt = Infinity, floating = false;
-      function float() {
-        const next = scrollY > floatAt;
+      function float(y = scrollY) {
+        const next = y > floatAt;
         if (next !== floating) toggle.classList.toggle("is-floating", (floating = next));
       }
       function measure() {
@@ -1358,7 +1389,9 @@
         float();
       }
       measure();
-      addEventListener("scroll", float, { passive: true });
+      // Без анимации цикла кадров нет — тогда следим за прокруткой сами
+      if (looping) perFrame.push(float);
+      else addEventListener("scroll", () => float(), { passive: true });
       addEventListener("resize", measure);
       document.fonts?.ready.then(measure);
 
@@ -1388,6 +1421,8 @@
         glowAt(list.querySelector("[aria-current]") || list);
         menu.classList.add("is-open");
         toggle.setAttribute("aria-expanded", "true");
+        // Название кнопки — то же слово, что на ней видно
+        toggle.setAttribute("aria-label", "Закрыть меню");
         release = isolate([toggle, menu]);
         document.dispatchEvent(new CustomEvent("violet:menu", { detail: { open: true } }));
       }
@@ -1399,6 +1434,7 @@
         origin();
         menu.classList.remove("is-open");
         toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Меню");
         release?.();
         release = null;
         document.dispatchEvent(new CustomEvent("violet:menu", { detail: { open: false } }));

@@ -715,7 +715,7 @@
       <p class="world-loading" aria-hidden="true">Мир собирается…</p>
       <div class="world-head">
         <p class="world-title"><span class="world-title-text"></span> <span class="world-title-num"></span></p>
-        <button type="button" class="world-close"><span>Закрыть</span><i aria-hidden="true"></i></button>
+        <button type="button" class="world-close" aria-label="Закрыть"><span>Закрыть</span><i aria-hidden="true"></i></button>
       </div>
       <div class="world-info" aria-live="polite" aria-atomic="true">
         <p class="world-num"></p>
