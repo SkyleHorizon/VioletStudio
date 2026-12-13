@@ -155,6 +155,96 @@ def test_message_has_reply_to_client():
     assert VALID["project"] in message.get_content()
 
 
+QUESTION = {
+    "topic": "question",
+    "project": "Сколько длится работа над айдентикой?",
+    "person": "Анна",
+    "email": "anna@example.com",
+    "consent": "yes",
+}
+
+
+def test_request_without_topic_is_a_project(app, client):
+    assert client.post("/api/requests", json=VALID).status_code == 201
+
+    [row] = saved(app)
+    assert row["topic"] == "project"
+
+
+def test_question_needs_no_service(app, client):
+    response = client.post("/api/requests", json=QUESTION)
+
+    assert response.status_code == 201
+    [row] = saved(app)
+    assert (row["topic"], row["service"]) == ("question", "")
+    assert row["project"] == QUESTION["project"]
+
+
+def test_question_ignores_sent_service(app, client):
+    client.post("/api/requests", json={**QUESTION, "service": "Взлом"})
+
+    [row] = saved(app)
+    assert row["service"] == ""
+
+
+def test_project_still_needs_service(app, client):
+    response = client.post("/api/requests", json={**VALID, "topic": "project", "service": None})
+
+    assert response.status_code == 400
+    assert list(response.get_json()["errors"]) == ["service"]
+
+
+def test_unknown_topic_is_rejected(app, client):
+    response = client.post("/api/requests", json={**VALID, "topic": "spam"})
+
+    assert response.status_code == 400
+    assert "topic" in response.get_json()["errors"]
+    assert saved(app) == []
+
+
+def test_empty_question_has_own_message(client):
+    response = client.post("/api/requests", json={**QUESTION, "project": " "})
+
+    assert response.get_json()["errors"]["project"] == "Напишите ваш вопрос."
+
+
+def test_old_database_gets_topic_column(tmp_path, make_app):
+    # База, созданная до переключателя темы: без столбца topic
+    path = tmp_path / "test.db"
+    with storage.closing(storage.connect(path)) as connection, connection:
+        connection.execute(storage.SCHEMA.replace(
+            "    topic      TEXT    NOT NULL DEFAULT 'project',  -- project или question\n", ""))
+        connection.execute(
+            "INSERT INTO requests (created_at, service, project, person, email, consent)"
+            " VALUES ('2026-12-01T10:00:00+00:00', 'Сайт', 'старая', 'Анна', 'a@b.c', 'x')")
+
+    app = make_app()
+    app.test_client().post("/api/requests", json=QUESTION)
+
+    old, new = reversed(saved(app))
+    assert (old["topic"], old["project"]) == ("project", "старая")
+    assert new["topic"] == "question"
+
+
+def test_question_message():
+    settings = mailer.SmtpSettings("smtp.test", 587, "u", "p", "site@test", "studio@test")
+
+    message = mailer.build_message(settings, 8, {**QUESTION, "service": ""})
+
+    assert message["Subject"] == "Вопрос №8"
+    assert "Тема: общий вопрос" in message.get_content()
+    assert "Направление" not in message.get_content()
+
+
+def test_requests_command_lists_questions(app, client):
+    client.post("/api/requests", json=VALID)
+    client.post("/api/requests", json=QUESTION)
+
+    output = app.test_cli_runner().invoke(args=["requests"]).output
+
+    assert "Сайт" in output and "Вопрос" in output
+
+
 def test_site_is_served(client):
     assert b"violet" in client.get("/").data
     assert client.get("/request.html").status_code == 200

@@ -8,7 +8,8 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS requests (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     created_at TEXT    NOT NULL,
-    service    TEXT    NOT NULL,
+    topic      TEXT    NOT NULL DEFAULT 'project',  -- project или question
+    service    TEXT    NOT NULL,  -- у вопроса пустая строка
     project    TEXT    NOT NULL,
     person     TEXT    NOT NULL,
     email      TEXT    NOT NULL,
@@ -28,6 +29,12 @@ def init(path):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     with closing(connect(path)) as connection, connection:
         connection.execute(SCHEMA)
+        # База из версии без темы: добавить столбец, старые заявки — проекты
+        columns = {row["name"] for row in connection.execute("PRAGMA table_info(requests)")}
+        if "topic" not in columns:
+            connection.execute(
+                "ALTER TABLE requests ADD COLUMN topic TEXT NOT NULL DEFAULT 'project'"
+            )
 
 
 def add(path, data):
@@ -35,10 +42,10 @@ def add(path, data):
     created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     with closing(connect(path)) as connection, connection:
         cursor = connection.execute(
-            "INSERT INTO requests (created_at, service, project, person, email, consent)"
-            " VALUES (?, ?, ?, ?, ?, ?)",
-            (created_at, data["service"], data["project"], data["person"], data["email"],
-             data["consent"]),
+            "INSERT INTO requests (created_at, topic, service, project, person, email, consent)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (created_at, data.get("topic", "project"), data["service"], data["project"],
+             data["person"], data["email"], data["consent"]),
         )
         return cursor.lastrowid
 
