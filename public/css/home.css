@@ -1340,6 +1340,16 @@ body { overflow-x: clip; }
   .works-heading .filter-toggle { grid-column: 1 / -1; grid-row: 3; justify-self: start; }
 }
 
+/* Кнопка «Мир» (её ставит world3d.js перед стрелками): на узком экране —
+   в одном ряду с фильтром, стрелки остаются справа от счётчика */
+@media (max-width: 800px) {
+  .works .works-heading:has(.world-toggle) { grid-template-columns: 1fr auto auto auto; }
+}
+@media (max-width: 600px) {
+  .works .works-heading:has(.world-toggle) { grid-template-columns: 1fr auto; }
+  .works-heading .world-toggle { grid-column: 1 / -1; grid-row: 3; justify-self: end; }
+}
+
 /* Фраза в шапке появляется шторкой (reveal clip) без скругления углов,
    иначе углы шторки срезают буквы */
 .nav-note { --r: 0px; }

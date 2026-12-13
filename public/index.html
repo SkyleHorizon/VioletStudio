@@ -11,11 +11,13 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/world.css">
   <!-- Движок анимации и 3D-сцена — обычные скрипты в <head>: движок прячет
        страницу под прелоадер до первой отрисовки, а Three.js начинает
        загружаться как можно раньше. След курсора рисует motion.js. -->
   <script src="js/motion.js"></script>
   <script src="js/hero3d.js"></script>
+  <script src="js/world3d.js" defer></script>
   <script src="js/home.js" defer></script>
   <script src="js/hero-scene.js" defer></script>
 </head>
@@ -325,6 +327,8 @@ window.VIOLET_MOTION = {
     note: "Идеи с характером ✳"
   },
   hero3d: { el: ".art", title: ".hero h1" },
+  // «Мир»: проекты на орбите, кнопка перед стрелками ленты
+  world: { cards: "#portfolio .work-card", place: ".works-nav" },
   // Направления карточек — в их data-tags
   filter: {
     list: "#portfolio",
@@ -350,7 +354,7 @@ window.VIOLET_MOTION = {
     { s: ".marquee", type: "fade" },
 
     { s: ".works", type: "line" },
-    { s: ".works-eyebrow, .works-count, .filter-toggle, .works-nav", type: "up", stagger: 80 },
+    { s: ".works-eyebrow, .works-count, .world-toggle, .filter-toggle, .works-nav", type: "up", stagger: 80 },
     { s: ".works-heading h2", type: "split", delay: 100 },
     { s: ".work-cover", type: "clip", stagger: 120, mod: 3, r: "18px 18px 0 0", innerZoom: true },
     { s: ".work-info", type: "up", stagger: 120, delay: 250, mod: 3 },
@@ -389,6 +393,7 @@ window.VIOLET_MOTION = {
   hover: [".about-fact"],
   // Карточки проектов — витрина: курсор над лентой показывает «Тянуть»
   drag: ["#portfolio"],
+  labels: [[".world-stage", "Тянуть", "view"]],
   hold: [[".art", "Держите ✦", 1200]],
   marquee: ".marquee-track"
 };
