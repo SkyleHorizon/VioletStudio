@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Violet — независимая дизайн-студия</title>
+  <meta name="description" content="Violet — независимая студия: айдентика, сайты и анимация.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script src="js/home.js" defer></script>
+  <script src="js/hero-scene.js" defer></script>
+  <script src="js/tail.js" defer></script>
+</head>
+<body>
+<main>
+  <nav class="navigation">
+    <a class="logo" href="#"><span class="logo-mark" aria-hidden="true">✳</span> violet</a>
+    <span class="nav-note">
+      <span class="nav-phrase" style="--phrase-delay: 0s">Независимая дизайн-студия</span>
+      <span class="nav-phrase" style="--phrase-delay: -24s" aria-hidden="true">Автономная студия дизайна</span>
+      <span class="nav-phrase" style="--phrase-delay: -21s" aria-hidden="true">Свободная дизайн-мастерская</span>
+      <span class="nav-phrase" style="--phrase-delay: -18s" aria-hidden="true">Самостоятельная творческая студия</span>
+      <span class="nav-phrase" style="--phrase-delay: -15s" aria-hidden="true">Дизайн-студия вне холдингов</span>
+      <span class="nav-phrase" style="--phrase-delay: -12s" aria-hidden="true">Независимое дизайн-бюро</span>
+      <span class="nav-phrase" style="--phrase-delay: -9s" aria-hidden="true">Частная студия дизайна</span>
+      <span class="nav-phrase" style="--phrase-delay: -6s" aria-hidden="true">Дизайн-ателье полного цикла, работающее самостоятельно</span>
+      <span class="nav-phrase" style="--phrase-delay: -3s" aria-hidden="true">Инди-студия дизайна</span>
+    </span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1>У каждой идеи<br>есть <em>свой свет.</em></h1>
+      <p>
+        Придаём форму вашему воображению.
+        Создаём цифровые впечатления, которые хочется сохранить.
+      </p>
+
+      <div class="hero-actions">
+        <a class="button button-primary"
+   href="https://es-d-68110936320261210-01a09e1e-39e7-7491-be50-5976e12d5be5.codepen.dev/"
+   target="_blank"
+   rel="noopener"
+   style="text-decoration: none">
+  Зажечь идею <span aria-hidden="true">↗</span>
+</a>
+        <span class="action-note">Большое начинается<br>с маленькой искры</span>
+      </div>
+    </div>
+
+    <div class="art" aria-hidden="true">
+      <canvas class="hero-scene orbit-back"></canvas>
+      <div class="orbit orbit-one"></div>
+      <div class="orbit orbit-two"></div>
+      <div class="sphere"></div>
+      <canvas class="hero-scene orbit-front"></canvas>
+      <span class="star star-one">✦</span>
+      <span class="star star-two">✧</span>
+      <div class="floating-label">Немного магии. Много смысла.</div>
+      <span class="art-caption">IDEAS IN MOTION / 001</span>
+    </div>
+  </section>
+
+  <section class="features" aria-label="Наш подход">
+    <article class="card">
+      <span class="card-number">01 / ЧУВСТВОВАТЬ</span>
+      <h2>Замечать главное</h2>
+      <p>Находим характер идеи и превращаем его в визуальную историю.</p>
+      <span class="card-symbol" aria-hidden="true">✳</span>
+    </article>
+
+    <article class="card">
+      <span class="card-number">02 / СОЗДАВАТЬ</span>
+      <h2>Выходить за рамки</h2>
+      <p>Соединяем цвет, типографику и движение в единую композицию.</p>
+      <span class="card-symbol" aria-hidden="true">◇</span>
+    </article>
+
+    <article class="card">
+      <span class="card-number">03 / ВДОХНОВЛЯТЬ</span>
+      <h2>Оставлять впечатление</h2>
+      <p>Продумываем детали, которые делают встречу с брендом особенной.</p>
+      <span class="card-symbol" aria-hidden="true">↗</span>
+    </article>
+  </section>
+  <section class="works" aria-labelledby="works-title">
+  <div class="works-heading">
+    <div>
+      <span class="works-eyebrow">ИЗБРАННЫЕ ПРОЕКТЫ</span>
+      <h2 id="works-title">Идеи, которые <em>обрели форму.</em></h2>
+    </div>
+    <span class="works-count">2024 — 2026 / 06</span>
+    <div class="works-nav">
+      <button type="button" aria-label="Предыдущий проект" aria-controls="portfolio" disabled>←</button>
+      <button type="button" aria-label="Следующий проект" aria-controls="portfolio">→</button>
+    </div>
+  </div>
+
+  <div class="works-grid" id="portfolio">
+    <button class="work-card" type="button" aria-label="Подсветить проект Orbita">
+      <span class="work-cover cover-orbita" aria-hidden="true">
+        <span class="cover-tag">DIGITAL EXPERIENCE</span>
+        <span class="orbita-planet"></span>
+        <span class="orbita-ring"></span>
+        <span class="cover-title">orbita®</span>
+        <span class="cover-caption">НОВАЯ ТОЧКА ПРИТЯЖЕНИЯ</span>
+      </span>
+
+      <span class="work-info">
+        <span>
+          <span class="work-name">Orbita</span>
+          <span class="work-category">Концепция цифрового бренда</span>
+        </span>
+        <span class="work-spark" aria-hidden="true">✦</span>
+      </span>
+    </button>
+
+    <button class="work-card" type="button" aria-label="Подсветить проект Forma">
+      <span class="work-cover cover-forma" aria-hidden="true">
+        <span class="cover-tag">ART & CULTURE</span>
+        <span class="forma-shape forma-shape-one"></span>
+        <span class="forma-shape forma-shape-two"></span>
+        <span class="cover-title">forma.</span>
+        <span class="cover-caption">ИСКУССТВО БЫТЬ ДРУГИМ</span>
+      </span>
+
+      <span class="work-info">
+        <span>
+          <span class="work-name">Forma</span>
+          <span class="work-category">Дизайн для арт-пространства</span>
+        </span>
+        <span class="work-spark" aria-hidden="true">✦</span>
+      </span>
+    </button>
+
+    <button class="work-card" type="button" aria-label="Подсветить проект Pulse">
+      <span class="work-cover cover-pulse" aria-hidden="true">
+        <span class="cover-tag">SOUND & MOTION</span>
+        <span class="pulse-rings"></span>
+        <span class="cover-title">pulse /</span>
+        <span class="cover-caption">ПОЧУВСТВУЙ СВОЮ ЧАСТОТУ</span>
+      </span>
+
+      <span class="work-info">
+        <span>
+          <span class="work-name">Pulse</span>
+          <span class="work-category">Визуальный стиль музыкального проекта</span>
+        </span>
+        <span class="work-spark" aria-hidden="true">✦</span>
+      </span>
+    </button>
+
+    <button class="work-card" type="button" aria-label="Подсветить проект Prisma">
+      <span class="work-cover cover-prisma" aria-hidden="true">
+        <span class="cover-tag">LIGHT & SPACE</span>
+        <span class="cover-art"></span>
+        <span class="cover-title">prisma+</span>
+        <span class="cover-caption">СВЕТ В ДВИЖЕНИИ</span>
+      </span>
+      <span class="work-info">
+        <span>
+          <span class="work-name">Prisma</span>
+          <span class="work-category">Айдентика фестиваля света</span>
+        </span>
+        <span class="work-spark" aria-hidden="true">✦</span>
+      </span>
+    </button>
+
+    <button class="work-card" type="button" aria-label="Подсветить проект Bloom">
+      <span class="work-cover cover-bloom" aria-hidden="true">
+        <span class="cover-tag">BEAUTY & CARE</span>
+        <span class="cover-art"></span>
+        <span class="cover-title">bloom*</span>
+        <span class="cover-caption">В РИТМЕ ПРИРОДЫ</span>
+      </span>
+      <span class="work-info">
+        <span>
+          <span class="work-name">Bloom</span>
+          <span class="work-category">Упаковка линии косметики</span>
+        </span>
+        <span class="work-spark" aria-hidden="true">✦</span>
+      </span>
+    </button>
+
+    <button class="work-card" type="button" aria-label="Подсветить проект Axis">
+      <span class="work-cover cover-axis" aria-hidden="true">
+        <span class="cover-tag">ARCHITECTURE</span>
+        <span class="cover-art"></span>
+        <span class="cover-title">axis —</span>
+        <span class="cover-caption">ГЕОМЕТРИЯ ГОРОДА</span>
+      </span>
+      <span class="work-info">
+        <span>
+          <span class="work-name">Axis</span>
+          <span class="work-category">Сайт архитектурного бюро</span>
+        </span>
+        <span class="work-spark" aria-hidden="true">✦</span>
+      </span>
+    </button>
+  </div>
+
+  <p class="works-note">Вымышленные проекты · Исследования цвета и формы</p>
+</section>
+  <section class="about" aria-labelledby="about-title">
+  <div class="about-visual" aria-hidden="true">
+    <div class="about-glow"></div>
+    <span class="about-orbit about-orbit-one"></span>
+    <span class="about-orbit about-orbit-two"></span>
+    <span class="about-mark" aria-hidden="true">
+      <span class="about-mark-letter">V</span>
+      <span class="about-mark-letter">I</span>
+      <span class="about-mark-letter">O</span>
+      <span class="about-mark-letter">L</span>
+      <span class="about-mark-letter">E</span>
+      <span class="about-mark-letter">T</span>
+      <span class="about-mark-letter">V</span>
+    </span>
+    <span class="about-sticker">ИДЕИ<br>С ХАРАКТЕРОМ ✳</span>
+    <span class="about-visual-caption">VIOLET STUDIO / EST. 2024</span>
+  </div>
+
+  <div class="about-content">
+    <span class="about-eyebrow">НЕМНОГО О НАС</span>
+    <h2 id="about-title">
+      Мы верим, что дизайн может
+      <em>зажечь чувство.</em>
+    </h2>
+    <p class="about-lead">
+      Violet — независимая студия, где любопытство встречается с ясной идеей.
+    </p>
+    <p class="about-description">
+      Мы придумываем визуальные истории для брендов, цифровых продуктов и
+      культурных проектов. Любим смелые цвета, точные детали и решения,
+      в которых есть свой характер.
+    </p>
+
+    <div class="about-facts">
+      <div class="about-fact">
+        <span class="fact-number">12</span>
+        <span class="fact-label">идей уже обрели форму</span>
+      </div>
+      <div class="about-fact">
+        <span class="fact-number">∞</span>
+        <span class="fact-label">способов увидеть новое</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+  <section class="contact" aria-labelledby="contact-title">
+  <div class="contact-orb contact-orb-one" aria-hidden="true"></div>
+  <div class="contact-orb contact-orb-two" aria-hidden="true"></div>
+
+  <span class="contact-eyebrow">ЕСТЬ ИДЕЯ? ДАВАЙТЕ ОБСУДИМ</span>
+  <h2 id="contact-title">Пора ей <em>засиять.</em></h2>
+  <p>Расскажите, что задумали. Вместе найдём идею, которая сработает.</p>
+
+  <a class="contact-button" href="https://es-d-68110936320261210-01a09e1e-39e7-7491-be50-5976e12d5be5.codepen.dev/" target="_blank" rel="noopener">
+    Написать нам <span aria-hidden="true">↗</span>
+  </a>
+
+  <span class="contact-email">hello@violet.studio</span>
+</section>
+  
+  <section class="process-final" aria-labelledby="process-title">
+  <div class="process-final-intro">
+    <h2 id="process-title">Всё начинается <em>с идеи.</em></h2>
+    <p>Четыре шага от первого разговора до запуска.</p>
+    <a class="process-final-button" href="https://es-d-68110936320261210-01a09e1e-39e7-7491-be50-5976e12d5be5.codepen.dev/" target="_blank" rel="noopener">
+      <span>Обсудить проект</span>
+      <svg width="15" height="10" viewBox="0 0 13 10" aria-hidden="true" focusable="false">
+        <path d="M1,5 L11,5"></path>
+        <polyline points="8 1 12 5 8 9"></polyline>
+      </svg>
+    </a>
+  </div>
+
+  <ol class="process-final-steps">
+    <li><strong>Знакомимся.</strong> Обсуждаем задачу и ищем главное.</li>
+    <li><strong>Находим идею.</strong> Собираем цельную концепцию.</li>
+    <li><strong>Создаём дизайн.</strong> Превращаем идею в визуальный образ.</li>
+    <li><strong>Запускаем.</strong> Готовим и передаём финальные материалы.</li>
+  </ol>
+</section>
+  
+  <footer>
+    <span>© Violet Studio 2026</span>
+    
+  </footer>
+</main>
+</body>
+</html>

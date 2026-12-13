@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заявка на проект — Violet</title>
+  <meta name="description" content="Расскажите об идее: заявка на проект в студию Violet.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/request.css">
+  <script src="js/request-form.js" defer></script>
+  <script src="js/request-scene.js" defer></script>
+  <script src="js/tail.js" defer></script>
+</head>
+<body>
+<main>
+<header class="navigation"><span class="logo" tabindex="0"><span class="logo-mark" aria-hidden="true">✳︎</span> violet</span><span class="studio">Дизайн-студия</span></header>
+<section class="brief" aria-labelledby="title">
+<div class="intro"><h1 id="title">Расскажите<br><em>об идее.</em></h1>
+<p>Что вы хотите создать и для кого? Можно начать с пары предложений.</p>
+<div class="constellation" aria-hidden="true"><canvas class="orbit-back"></canvas><b class="sphere"></b><canvas class="orbit-front"></canvas></div>
+</div>
+<form id="brief">
+<h2>Заявка на проект</h2>
+<fieldset><legend>Что нужно сделать?</legend><div class="choices">
+<label><input type="radio" name="service" value="Айдентика" checked><span>Айдентика</span></label>
+<label><input type="radio" name="service" value="Сайт"><span>Сайт</span></label>
+<label><input type="radio" name="service" value="Анимация"><span>Анимация</span></label>
+<label><input type="radio" name="service" value="Другое"><span>Другое</span></label>
+</div></fieldset>
+<label class="field">О проекте<textarea required name="project" rows="4" maxlength="1800" placeholder="Например, нужен визуальный стиль для музыкального фестиваля"></textarea></label>
+<div class="contacts"><label class="field">Ваше имя<input required name="person" autocomplete="name" maxlength="100" placeholder="Имя"></label>
+<label class="field">Электронная почта<input required type="email" name="email" autocomplete="email" placeholder="you@example.com"></label></div>
+<button class="button button-primary" type="submit">Подготовить письмо <span aria-hidden="true">↗</span></button>
+<p class="hint">Заявка откроется в вашей почте. Проверьте текст и отправьте его в студию.</p>
+<p id="fallback" hidden>Если почта не открылась, напишите на <a href="mailto:hello@violet.studio">hello@violet.studio</a>.</p>
+</form></section>
+<footer><span>© Violet Studio 2026</span><a class="back" href="mailto:hello@violet.studio">hello@violet.studio</a></footer>
+</main>
+</body>
+</html>

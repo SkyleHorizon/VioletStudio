@@ -1,0 +1,56 @@
+/* Общие стили обеих страниц. */
+
+* {
+  box-sizing: border-box;
+}
+
+.logo {
+  white-space: nowrap;
+  position: relative;
+  cursor: default;
+  color: white;
+  font-size: 29px;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: -1.5px;
+}
+
+.logo-mark {
+  display: inline-block;
+}
+
+.logo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 2px;
+  background: currentColor;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: right center;
+}
+
+.logo:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo-mark {
+    animation: logo-spin 1.2s linear infinite paused;
+  }
+
+  .logo:is(:hover, :focus-visible) .logo-mark {
+    animation-play-state: running;
+  }
+
+  .logo::after {
+    transition: transform 300ms ease;
+  }
+}
+
+@keyframes logo-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
