@@ -48,3 +48,27 @@ textarea { resize:vertical; min-height:106px }
 .trap { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden }
 @media(max-width:840px){.brief { grid-template-columns:1fr }.constellation { width:min(238px,80%); margin:0 auto }.intro h1 br { display:none }.intro h1 em::before { content:' ' }.intro p { max-width:45ch }}
 @media(max-width:500px){.contacts { grid-template-columns:1fr }#brief .button { width:100% }}
+
+/* Переключатель темы: новый проект / общий вопрос */
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.topic { position:relative; display:grid; grid-template-columns:1fr 1fr; padding:4px; margin:0 0 26px; border:1px solid #ffffff26; border-radius:99px; background:#170f21 }
+.topic label { position:relative; z-index:1 }
+.topic input { position:absolute; opacity:0 }
+.topic span { display:block; padding:10px 14px; border-radius:99px; text-align:center; font-size:14px; font-weight:600; color:#cabed4; cursor:pointer; transition:color .4s }
+.topic input:checked + span { color:#2a123c }
+.topic input:focus-visible + span { outline:2px solid #e7baff; outline-offset:2px }
+.topic-pill { position:absolute; top:4px; bottom:4px; left:4px; width:calc(50% - 4px); border-radius:99px; background:linear-gradient(120deg,#f0e0ff,#cfa2ff); box-shadow:0 4px 18px #b77cff55; transition:translate .55s cubic-bezier(.65,0,.2,1) }
+[data-topic="question"] .topic-pill { translate:100% 0 }
+.swap { display:grid; overflow:hidden; padding-bottom:.1em }
+.swap > span { grid-area:1/1; transition:translate .6s cubic-bezier(.65,0,.2,1), opacity .4s }
+#brief:not([data-topic="project"]) .swap > [data-for="project"] { translate:0 -110%; opacity:0; visibility:hidden }
+#brief:not([data-topic="question"]) .swap > [data-for="question"] { translate:0 110%; opacity:0; visibility:hidden }
+.swap > span { transition:translate .6s cubic-bezier(.65,0,.2,1), opacity .4s, visibility 0s .6s }
+#brief[data-topic="project"] .swap > [data-for="project"],
+#brief[data-topic="question"] .swap > [data-for="question"] { transition-delay:0s }
+.collapse { display:grid; grid-template-rows:1fr; transition:grid-template-rows .55s cubic-bezier(.65,0,.2,1), opacity .4s }
+.collapse > div { overflow:hidden; min-height:0 }
+#brief:not([data-topic="project"]) .collapse { grid-template-rows:0fr; opacity:0 }
+.field-name { transition:opacity .3s }
+.field-name.is-changing { opacity:0 }
+@media (prefers-reduced-motion: reduce) { .topic-pill,.swap > span,.collapse,.topic span { transition:none !important } }
