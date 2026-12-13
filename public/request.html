@@ -22,7 +22,7 @@
 <p>Что вы хотите создать и для кого? Можно начать с пары предложений.</p>
 <div class="constellation" aria-hidden="true"><canvas class="orbit-back"></canvas><b class="sphere"></b><canvas class="orbit-front"></canvas></div>
 </div>
-<form id="brief">
+<form id="brief" action="/api/requests" method="post">
 <h2>Заявка на проект</h2>
 <fieldset><legend>Что нужно сделать?</legend><div class="choices">
 <label><input type="radio" name="service" value="Айдентика" checked><span>Айдентика</span></label>
@@ -32,10 +32,12 @@
 </div></fieldset>
 <label class="field">О проекте<textarea required name="project" rows="4" maxlength="1800" placeholder="Например, нужен визуальный стиль для музыкального фестиваля"></textarea></label>
 <div class="contacts"><label class="field">Ваше имя<input required name="person" autocomplete="name" maxlength="100" placeholder="Имя"></label>
-<label class="field">Электронная почта<input required type="email" name="email" autocomplete="email" placeholder="you@example.com"></label></div>
-<button class="button button-primary" type="submit">Подготовить письмо <span aria-hidden="true">↗</span></button>
-<p class="hint">Заявка откроется в вашей почте. Проверьте текст и отправьте его в студию.</p>
-<p id="fallback" hidden>Если почта не открылась, напишите на <a href="mailto:hello@violet.studio">hello@violet.studio</a>.</p>
+<label class="field">Электронная почта<input required type="email" name="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></label></div>
+<label class="consent"><input type="checkbox" name="consent" value="yes" required><span>Даю согласие на сбор и обработку моих персональных данных на условиях <a href="privacy.html" target="_blank" rel="noopener">Политики конфиденциальности</a>.</span></label>
+<div class="trap" aria-hidden="true"><label>Сайт<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<button class="button button-primary" type="submit"><span class="button-label">Отправить заявку</span> <span aria-hidden="true">↗</span></button>
+<p class="hint" id="form-status" role="status">Ответим на указанную почту.</p>
+<p id="fallback" hidden>Можно написать и напрямую: <a href="mailto:hello@violet.studio">hello@violet.studio</a>.</p>
 </form></section>
 <footer><span>© Violet Studio 2026</span><a class="back" href="mailto:hello@violet.studio">hello@violet.studio</a></footer>
 </main>

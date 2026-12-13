@@ -306,6 +306,11 @@ footer {
   font-size: 14px;
 }
 
+footer a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
 .ripple {
   position: absolute;
   pointer-events: none;

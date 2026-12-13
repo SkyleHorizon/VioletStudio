@@ -35,7 +35,16 @@ legend,.field { font-size:14px; font-weight:600 }
 .field input,textarea { width:100%; background:#170f21; color:white; border:1px solid #64526e; border-radius:12px; padding:13px; font-family:inherit; font-size:16px; line-height:1.5 }
 textarea { resize:vertical; min-height:106px }
 ::placeholder { color:#aa9ab4 }
-.contacts { display:grid; grid-template-columns:.85fr 1.15fr; gap:14px; margin:18px 0 24px }
+.contacts { display:grid; grid-template-columns:.85fr 1.15fr; gap:14px; margin:18px 0 20px }
 .hint,#fallback { color:#cabed4; font-size:13px; line-height:1.6; margin:12px 0 0 }
+.hint[data-tone="success"] { color:#e3c9ff; font-size:15px; font-weight:600 }
+.hint[data-tone="error"] { color:#ffb3c7 }
+.field [aria-invalid="true"] { border-color:#ff8fb0 }
+.button:disabled { cursor:progress; filter:saturate(.6) brightness(.9) }
+.consent { display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:start; margin:0 0 22px; font-size:13px; line-height:1.55; color:#d7cce3; cursor:pointer }
+.consent input { width:18px; height:18px; margin:1px 0 0; accent-color:#c592ff; cursor:pointer }
+.consent a { color:#e3c9ff; text-underline-offset:3px }
+.consent input[aria-invalid="true"] { outline:2px solid #ff8fb0; outline-offset:2px }
+.trap { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden }
 @media(max-width:840px){.brief { grid-template-columns:1fr }.constellation { width:min(238px,80%); margin:0 auto }.intro h1 br { display:none }.intro h1 em::before { content:' ' }.intro p { max-width:45ch }}
 @media(max-width:500px){.contacts { grid-template-columns:1fr }#brief .button { width:100% }}
