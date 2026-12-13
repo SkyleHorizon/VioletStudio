@@ -15,8 +15,6 @@
    успевают, сцена упрощается сама: сначала без сглаживания в
    пост-обработке, потом без пост-обработки, потом в меньшем разрешении.
 
-   [В работе: ниже описано, как будет; пока готовы только шейдер линзы
-   и текстура заголовка, настройка title и travel ещё ничего не делают.]
    Заголовок в стекле (настройка title): при входе на страницу шар
    появляется над выделенными словами заголовка — в стекле они видны
    перевёрнутыми и выгнутыми, как в хрустальном шаре, — а когда слова
@@ -24,7 +22,9 @@
    возвращается к заголовку, при прокрутке к началу — на место. Пока шар
    над словами, он меньше и свет в нём приглушён, чтобы слова читались.
    Слова для стекла рисуются в отдельную текстуру по их местам на
-   странице; под шаром сами слова страницы скрыты маской.
+   странице; сами слова страницы под шаром закрывает стекло. Пока шар
+   не дома, холст сцены растянут на заголовок, а дома снова занимает
+   только свой блок: большой холст дороже рисовать.
 
    Three.js загружается с jsDelivr: сайт открывается и с диска, а модули
    с диска браузер не загружает. Если 3D недоступно, остаётся 2D-сцена:
@@ -758,7 +758,7 @@
   }
 
   /* ---------- Сцена ---------- */
-  function build(T, { art, api, root, settle, forced, postOptions }) {
+  function build(T, { art, api, root, settle, forced, postOptions, title, intro }) {
     timing.module = ms();
     const sphere2d = art.querySelector(".sphere");
     const canvas = document.createElement("canvas");
@@ -882,6 +882,28 @@
     halo.position.z = -1.05;
     ball.add(halo);
 
+    /* Линза: слова заголовка в стекле (только с настройкой title) */
+    const words = title ? createTitle(T, title) : null;
+    const LENS_MAG = 0.8; // в центре стекла слова в 1,25 раза крупнее
+    let lens = null, lensMat = null;
+    if (words) {
+      lensMat = new T.ShaderMaterial({
+        uniforms: {
+          tText: { value: null }, uCenter: { value: new T.Vector2() }, uRadius: { value: 1 },
+          uMapA: { value: new T.Vector2() }, uMapB: { value: new T.Vector2() },
+          uMag: { value: LENS_MAG }, uBarrel: { value: 0.9 }, uGain: { value: 0 },
+        },
+        vertexShader: LENS_VS,
+        fragmentShader: LENS_FS,
+        transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true,
+      });
+      // Квадрат вокруг шара, поверх стекла; что в нём видно, решает шейдер
+      lens = new T.Mesh(new T.PlaneGeometry(2.1, 2.1), lensMat);
+      lens.position.z = 1.02;
+      lens.renderOrder = 5;
+      ball.add(lens);
+    }
+
     /* Орбиты и звёзды — те же, что в 2D-сцене страницы */
     const stage = new T.Group();
     scene.add(stage);
@@ -970,23 +992,67 @@
     const sparks = new T.Points(sparkGeo, sparkMat);
     stage.add(sparks);
 
-    /* Размер: радиус шара в пикселях как у 2D-сцены */
+    /* Размер: радиус шара в пикселях как у 2D-сцены.
+       Холст обычно совпадает с контейнером. Пока шар летит к заголовку
+       или сидит на нём (wide), холст растянут и на заголовок, а камера
+       сдвинута так, что дома всё остаётся на прежних местах */
+    let wide = false, msaaAllowed = true;
+    const geo = { ax: 0, ay: 0 }; // центр контейнера на холсте, CSS-пиксели
     function layout() {
       const W = art.clientWidth, H = art.clientHeight;
       if (!W || !H) return false;
       R = Math.min((sphere2d ? sphere2d.offsetWidth : 265) / 2, W / 3.4);
+      let box = { x: 0, y: 0, w: W, h: H }; // холст относительно контейнера
+      if (wide && words) {
+        // Контейнер может быть увеличен при проявлении: считаем от его
+        // обычного размера, центр при увеличении остаётся на месте
+        const ar = art.getBoundingClientRect();
+        const tr = title.getBoundingClientRect();
+        const left = ar.left + ar.width / 2 - W / 2, top = ar.top + ar.height / 2 - H / 2;
+        const tx = tr.left - left, ty = tr.top - top;
+        // Поля: шар над словами со свечением, а сверху и снизу ещё
+        // запас на параллакс (контейнер и заголовок сдвигаются при прокрутке)
+        const m = R * titleScale() * 1.6 + 24;
+        const slack = innerHeight * 0.12 + 20;
+        // По ширине — не дальше краёв окна, иначе у страницы появится прокрутка вбок
+        const x0 = Math.floor(Math.min(0, Math.max(tx - m, -left))), y0 = Math.floor(Math.min(0, ty - m - slack));
+        const x1 = Math.floor(Math.max(W, Math.min(tx + tr.width + m, root.clientWidth - left)));
+        const y1 = Math.ceil(Math.max(H, ty + tr.height + m + slack));
+        box = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+      }
+      const st = canvas.style;
+      if (box.w === W && box.h === H) {
+        st.left = st.top = st.width = st.height = st.right = st.bottom = "";
+      } else {
+        Object.assign(st, { left: box.x + "px", top: box.y + "px", width: box.w + "px", height: box.h + "px", right: "auto", bottom: "auto" });
+      }
       renderer.setPixelRatio(dpr);
-      renderer.setSize(W, H, false);
-      camera.aspect = W / H;
+      renderer.setSize(box.w, box.h, false);
+      // Камера на том же расстоянии, что и без растяжения (иначе изменилась бы
+      // перспектива орбит), а угол обзора и центр кадра — под размер холста
+      const ax = geo.ax = W / 2 - box.x, ay = geo.ay = H / 2 - box.y;
+      const fw = 2 * Math.max(ax, box.w - ax), fh = 2 * Math.max(ay, box.h - ay);
       camera.position.set(0, 0, H / 2 / (R * tanHalf));
       camera.lookAt(0, 0, 0);
-      camera.updateProjectionMatrix();
+      camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fh / H * tanHalf));
+      camera.setViewOffset(fw, fh, fw / 2 - ax, fh / 2 - ay, box.w, box.h);
       sparkMat.uniforms.uPx.value = renderer.getPixelRatio();
       const view = haloMat.uniforms.uView.value;
       renderer.getDrawingBufferSize(view);
       haloMat.uniforms.uEdge.value = 40 * renderer.getPixelRatio();
-      if (post) post.setSize(view.x, view.y, renderer.getPixelRatio());
+      if (post) {
+        post.setSize(view.x, view.y, renderer.getPixelRatio());
+        // Сглаживание в пост-обработке — только на небольшом холсте (обычный
+        // экран); на плотном его заменяет сама плотность пикселей
+        post.setMSAA(msaaAllowed && view.x * view.y <= 420000);
+        stats.msaa = post.msaa;
+      }
       return true;
+    }
+
+    // Во сколько раз шар меньше, пока сидит на заголовке
+    function titleScale() {
+      return Math.min(Math.max(words.size * 1.45 / R, 0.32), 0.85);
     }
 
     /* Курсор: наклон сцены, как у 2D; его рывки ещё и разводят каналы цвета */
@@ -1022,6 +1088,78 @@
       return v;
     }
 
+    /* Полёт шара: t — 0 дома, 1 над заголовком. Цель (goal) — заголовок,
+       пока при входе слова не проявились и ещё немного после, и пока
+       страница прокручена вниз; иначе дом */
+    const travel = { t: 0, goal: 0, from: 0, at: -1e9, dur: 1, hold: false, settledAt: -1, scrolled: false, x: 0, y: 0 };
+    if (words) {
+      travel.scrolled = scrollY > 90;
+      travel.hold = !!intro && !travel.scrolled;
+      travel.t = travel.goal = travel.from = travel.hold || travel.scrolled ? 1 : 0;
+      wide = travel.t > 0;
+    }
+    const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2);
+    function steer() {
+      const y = scrollY;
+      if (y > 90) travel.scrolled = true;
+      else if (y < 30) travel.scrolled = false;
+      if (travel.hold) {
+        // Слова встали на места, прелоадер ушёл — шар ещё секунду над ними
+        const ready = words.settled && !root.classList.contains("is-loading");
+        if (!ready) travel.settledAt = -1;
+        else if (travel.settledAt < 0) travel.settledAt = elapsed;
+        else if (elapsed - travel.settledAt > 1000) travel.hold = false;
+      }
+      const goal = travel.hold || travel.scrolled ? 1 : 0;
+      if (goal !== travel.goal) {
+        travel.from = travel.t;
+        travel.goal = goal;
+        travel.at = elapsed;
+        travel.dur = 450 + 1150 * Math.abs(goal - travel.t);
+      }
+      const p = Math.min(1, (elapsed - travel.at) / travel.dur);
+      travel.t = travel.from + (travel.goal - travel.from) * ease(p);
+      // Холст растягивается на время полёта и сжимается, когда шар дома
+      const need = travel.t > 0 || travel.goal > 0;
+      if (need !== wide) { wide = need; layout(); }
+    }
+
+    // Где на холсте выделенные слова; заодно обновляется их текстура
+    let aimed = null;
+    function aim() {
+      const cr = canvas.getBoundingClientRect();
+      const lw = canvas.clientWidth || 1;
+      if (!cr.width) return null;
+      const zoom = cr.width / lw;
+      const view = haloMat.uniforms.uView.value;
+      const k = view.x / cr.width; // пикселей холста на пиксель экрана
+      words.update(Math.min(k / LENS_MAG, 3), true);
+      const hr = title.getBoundingClientRect();
+      const a = words.anchor;
+      travel.x = ((hr.left + a.x - cr.left) / zoom - geo.ax) / R;
+      travel.y = -((hr.top + a.y - cr.top) / zoom - geo.ay) / R;
+      return (aimed = { cr, hr, k, pr: view.x / lw, view });
+    }
+
+    // Что показать в стекле: центр и радиус шара и где на холсте текстура слов
+    function focus(scale, gain) {
+      const { cr, hr, k, pr, view } = aimed;
+      const u = lensMat.uniforms;
+      u.uCenter.value.set((geo.ax + ball.position.x * R) * pr, view.y - (geo.ay - ball.position.y * R) * pr);
+      u.uRadius.value = R * scale * pr;
+      const box = words.box;
+      const left = hr.left + box.x, top = hr.top + box.y;
+      u.uMapA.value.set((cr.left - left) / box.w, (cr.top + view.y / k - top) / box.h);
+      u.uMapB.value.set(1 / (k * box.w), -1 / (k * box.h));
+      u.tText.value = words.texture;
+      u.uGain.value = gain;
+    }
+
+    const smooth = (a, b, x) => {
+      const v = Math.min(Math.max((x - a) / (b - a), 0), 1);
+      return v * v * (3 - 2 * v);
+    };
+
     const tmp = new T.Vector3();
     function update(dt) {
       elapsed += dt;
@@ -1039,17 +1177,45 @@
       const mx = style ? parseFloat(style.getPropertyValue("--magnet-x")) || 0 : 0;
       const my = style ? parseFloat(style.getPropertyValue("--magnet-y")) || 0 : 0;
       const floatY = -14 * (0.5 - 0.5 * Math.cos(TAU * t / 7));
-      ball.position.set(mx / R, -(my + floatY) / R, 0);
+      const homeX = mx / R, homeY = -(my + floatY) / R;
+
+      // Полёт к заголовку: по дуге, шар уменьшается, свет в нём гаснет,
+      // а под конец в стекле проступают слова
+      let away = 0, scale = 1, lensGain = 0;
+      if (words) {
+        steer();
+        away = travel.t;
+        if (away > 0 && aim()) {
+          scale = 1 + (titleScale() - 1) * away;
+          const bob = 3 * Math.sin(TAU * t / 5) / R; // над словами шар чуть покачивается
+          ball.position.set(
+            homeX + (travel.x - homeX) * away,
+            homeY + (travel.y - homeY) * away + Math.sin(Math.PI * away) * 0.28 + bob * away, 0);
+          lensGain = smooth(0.55, 0.97, away);
+          focus(scale, lensGain * 0.95);
+        } else {
+          away = 0;
+          ball.position.set(homeX, homeY, 0);
+        }
+        lens.visible = lensGain > 0.002;
+      } else {
+        ball.position.set(homeX, homeY, 0);
+      }
+      ball.scale.setScalar(scale);
+      const dim = 1 - 0.72 * smooth(0.2, 0.9, away);
 
       const f = flare();
       coreMat.uniforms.uTime.value = t;
       coreMat.uniforms.uFlare.value = f;
+      coreMat.uniforms.uDim.value = dim;
       glassMat.emissiveIntensity = f * 0.35;
       haloMat.uniforms.uFlare.value = f;
+      haloMat.uniforms.uDim.value = dim;
       sparkMat.uniforms.uTime.value = t;
       sparkMat.uniforms.uFlare.value = f;
       for (const ring of rings) {
         ring.mat.uniforms.uAngle.value = t * TAU / 24 + ring.phase;
+        ring.mat.uniforms.uGain.value = ring.gain * (1 - 0.4 * away); // орбиты без шара тускнеют
         ring.mat.uniforms.uFlare.value = f;
       }
       for (const star of stars) {
@@ -1117,7 +1283,11 @@
     function postOff() {
       // Шейдеры для рисования прямо на холст собираются заранее, без рывка
       switching = true;
+      // Скрытые объекты не собираются: линзу на время сборки показываем
+      const lensShown = lens && lens.visible;
+      if (lens) lens.visible = true;
       const ready = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve();
+      if (lens) lens.visible = lensShown;
       ready.catch(() => {}).then(() => {
         switching = false;
         if (!alive) return;
@@ -1156,6 +1326,7 @@
         return;
       }
       if (postOn && judder && post.msaa) {
+        msaaAllowed = false;
         post.setMSAA(false);
         stats.msaa = false;
         warm = 0;
@@ -1191,28 +1362,27 @@
     }
 
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); fail("context"); });
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    // Сцену видно, пока виден контейнер, а с заголовком — их общий блок
+    let zone = art;
+    if (words) while (zone.parentElement && !zone.contains(title)) zone = zone.parentElement;
+    new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
       last = prevNow = 0;
       schedule();
-    }).observe(art);
+    }).observe(zone);
     document.addEventListener("visibilitychange", () => { last = prevNow = 0; schedule(); });
-    new ResizeObserver(() => {
+    const resized = new ResizeObserver(() => {
       if (!alive || !layout()) return;
       if (!raf) draw();
-    }).observe(art);
+    });
+    resized.observe(art);
+    if (words) resized.observe(title);
 
-    api.hero = { THREE: T, renderer, scene, camera, mode: "3d", stats, post, setPost };
+    api.hero = { THREE: T, renderer, scene, camera, mode: "3d", stats, post, setPost, travel };
 
     /* Запуск: шейдеры собираются заранее, потом 3D плавно сменяет 2D */
     setPost(true);
     layout();
-    // Сглаживание в пост-обработке — только на небольшом холсте (обычный
-    // экран); на плотном его заменяет сама плотность пикселей
-    if (post) {
-      post.setMSAA(canvas.width * canvas.height <= 420000);
-      stats.msaa = post.msaa;
-    }
     timing.built = ms();
     let compiled;
     if (renderer.compileAsync) {
