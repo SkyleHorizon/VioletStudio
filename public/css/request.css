@@ -1,5 +1,5 @@
 body { margin:0; background:radial-gradient(ellipse at 78% 25%,#6823aa66,transparent 52%),#100b1c; color:white; font:16px/1.5 Manrope,Arial,sans-serif }
-main { max-width:1240px; padding:0 clamp(16px,4vw,48px); margin:auto }
+.page { max-width:1240px; padding:0 clamp(16px,4vw,48px); margin:auto }
 .navigation,footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:24px 0 }
 .navigation { border-bottom:1px solid #ffffff20 }
 

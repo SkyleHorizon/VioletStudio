@@ -1,5 +1,5 @@
 .policy { max-width:72ch; padding:clamp(36px,6vw,72px) 0; color:#e5dcef; line-height:1.7 }
-.policy h1 { font-size:clamp(40px,5.4vw,68px); line-height:1.05; letter-spacing:-.05em; margin-bottom:12px }
+.policy h1 { font-size:min(clamp(40px,5.4vw,68px), 8.5vw); line-height:1.05; letter-spacing:-.05em; margin-bottom:12px }
 .policy-date { color:#a99bbd; font-size:14px; margin:0 0 36px }
 .policy h2 { margin:36px 0 10px; color:white; font-size:20px; font-weight:600; letter-spacing:-.02em }
 .policy p, .policy ul { margin:0 0 12px }

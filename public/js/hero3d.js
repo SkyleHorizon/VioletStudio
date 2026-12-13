@@ -60,7 +60,9 @@
    В travel.t — где шар: 0 — на месте, 1 — над заголовком. В stats — медиана
    промежутка между кадрами, плотность пикселей, включены ли
    пост-обработка и сглаживание в ней (msaa), число кадров и время
-   этапов запуска (timing, мс от начала загрузки страницы).
+   этапов запуска (timing, мс от начала загрузки страницы); wideScale —
+   во сколько раз грубее рисуется холст над заголовком, если видеокарта
+   его не тянула (качество дома от этого не зависит).
    ================================================================ */
 (function () {
   // Three.js — своя копия рядом со скриптом (js/vendor). Страница, открытая
@@ -1017,6 +1019,9 @@
        или сидит на нём (wide), холст растянут и на заголовок, а камера
        сдвинута так, что дома всё остаётся на прежних местах */
     let wide = false, msaaAllowed = true;
+    // Множитель плотности пикселей холста над заголовком: он в разы больше
+    // обычного, и если видеокарта не успевает, рисуется грубее (см. watchWide)
+    let wideScale = 1;
     const geo = { ax: 0, ay: 0 }; // центр контейнера на холсте, CSS-пиксели
     function layout() {
       const W = art.clientWidth, H = art.clientHeight;
@@ -1040,14 +1045,22 @@
         const y1 = Math.ceil(Math.max(H, ty + tr.height + m + slack));
         box = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
       }
+      // Сдвиг — через translate, а не left/top: так браузер не считает
+      // растяжение холста сдвигом вёрстки (метрика CLS)
       const st = canvas.style;
       if (box.w === W && box.h === H) {
-        st.left = st.top = st.width = st.height = st.right = st.bottom = "";
+        st.translate = st.width = st.height = st.right = st.bottom = "";
       } else {
-        Object.assign(st, { left: box.x + "px", top: box.y + "px", width: box.w + "px", height: box.h + "px", right: "auto", bottom: "auto" });
+        Object.assign(st, { translate: box.x + "px " + box.y + "px", width: box.w + "px", height: box.h + "px", right: "auto", bottom: "auto" });
       }
-      renderer.setPixelRatio(dpr);
-      renderer.setSize(box.w, box.h, false);
+      // Один вызов, и только если размер правда другой: setPixelRatio и
+      // setSize по отдельности дважды пересоздают буфер холста, а это пауза
+      // в сотни миллисекунд, пока видеокарта доделывает прошлые кадры
+      const ratio = wide ? dpr * wideScale : dpr;
+      const size = renderer.getSize(geo.size || (geo.size = new T.Vector2()));
+      if (size.x !== box.w || size.y !== box.h || renderer.getPixelRatio() !== ratio) {
+        renderer.setDrawingBufferSize(box.w, box.h, ratio);
+      }
       // Камера на том же расстоянии, что и без растяжения (иначе изменилась бы
       // перспектива орбит), а угол обзора и центр кадра — под размер холста
       const ax = geo.ax = W / 2 - box.x, ay = geo.ay = H / 2 - box.y;
@@ -1064,7 +1077,8 @@
         post.setSize(view.x, view.y, renderer.getPixelRatio());
         // Сглаживание в пост-обработке — только на небольшом холсте (обычный
         // экран); на плотном его заменяет сама плотность пикселей
-        post.setMSAA(msaaAllowed && view.x * view.y <= 420000);
+        // Над заголовком холст большой — там без сглаживания
+        post.setMSAA(msaaAllowed && !wide && view.x * view.y <= 420000);
         stats.msaa = post.msaa;
       }
       return true;
@@ -1321,12 +1335,39 @@
       layout();
       warm = 0;
     }
+    // Шар над заголовком: холст в разы больше обычного, поэтому этот режим
+    // меряется отдельно и упрощается сам — разрешением. Качество дома
+    // решается только по кадрам дома, иначе тяжёлый вход над заголовком
+    // навсегда отнимал бы пост-обработку и у обычного вида.
+    const wideGaps = [];
+    let wasWide = false, wideWarm = 0;
+    function watchWide(gap) {
+      if (!wasWide) { wasWide = true; wideWarm = 0; wideGaps.length = 0; }
+      if (forced || switching || ++wideWarm < 10) return;
+      wideGaps.push(gap);
+      if (wideGaps.length < 24) return;
+      wideGaps.sort((a, b) => a - b);
+      const p50 = wideGaps[wideGaps.length >> 1];
+      wideGaps.length = 0;
+      // Половина кадров реже ~45 в секунду — плотность пикселей ниже, не
+      // меньше 0,6. Сразу на нужную долю (время кадра растёт с числом
+      // пикселей): каждая смена размера холста — заметная пауза
+      if (p50 > 22 && dpr * wideScale > 0.61) {
+        wideScale = Math.max(0.6 / dpr, wideScale * Math.min(0.85, Math.sqrt(15 / p50)));
+        stats.wideScale = +wideScale.toFixed(2);
+        layout();
+        wideWarm = 0;
+      }
+    }
     function watch(now) {
       const gap = prevNow ? now - prevNow : 0;
       prevNow = now;
       // Пауза дольше секунды — не медленный кадр, а, например, переключение вкладки
-      if (forced || passes >= 2 || switching || !gap || gap > 1000) return;
+      if (!gap || gap > 1000) return;
       if (root.classList.contains("is-loading") || document.hidden) return;
+      if (wide) { watchWide(gap); return; }
+      if (wasWide) { wasWide = false; warm = 0; } // после возвращения домой кадры неровные
+      if (forced || passes >= 2 || switching) return;
       if (++warm < 20) return; // после запуска и после каждого шага первые кадры неровные
       gaps.push(gap);
       span += gap;

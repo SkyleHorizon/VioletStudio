@@ -60,8 +60,10 @@
     status.dataset.tone = tone;
   }
 
+  // aria-invalid="false", а не без атрибута: иначе Chrome сам называет
+  // читалкам пустую обязательную галочку согласия ошибочной
   function clearErrors() {
-    form.querySelectorAll("[aria-invalid]").forEach(field => field.removeAttribute("aria-invalid"));
+    form.querySelectorAll("[aria-invalid]").forEach(field => field.setAttribute("aria-invalid", "false"));
   }
 
   form.addEventListener("input", () => {
@@ -118,6 +120,9 @@
     } finally {
       button.disabled = false;
       label.textContent = TOPICS[form.dataset.topic].button;
+      // Пока шла отправка, кнопка была выключена и потеряла фокус:
+      // возвращаем его, чтобы клавиатура не начинала с начала страницы
+      if (document.activeElement === document.body) button.focus();
     }
   });
 })();
